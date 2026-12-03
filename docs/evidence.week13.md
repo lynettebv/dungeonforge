@@ -160,14 +160,22 @@ $C src/main/java/dungeonforge/items/Chest.java | grep -c 'implements Item'
 Finish US-10.2, then play the game again and try `take <the chest's name>`.
 
 **What happened?** ______
+```bash
+take iron-bound
+
+  There is nothing like that here.
+
+```
 
 **Complete this sentence:**
 
-> A chest is an `Item` now and I still cannot pick one up, because ______________________________
+> A chest is an `Item` now and I still cannot pick one up, because ______the room's iterator visits the contents of the 
+> chest but still not the chest itself.______
 
 
-**Which story owns that, and which of its acceptance criteria?** ______
-
+**Which story owns that, and which of its acceptance criteria?** ___US-10.3 AC7___
+___Given a chest on the floor, when I take the chest by name, then it goes into my inventory with its contents inside it,
+and when I take an item inside the chest, that works too.___
 ---
 
 ## 5. AFTER — the receipt
