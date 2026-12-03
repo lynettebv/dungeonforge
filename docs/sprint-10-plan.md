@@ -19,11 +19,11 @@
 
 | Sprint | Committed | Completed |
 |---|---|---|
-| Sprint 6 (Wk 8) | 12 | ____ |
-| Sprint 7 (Wk 9) | 11 | ____ |
-| Sprint 8 (Wk 10) | 12 | ____ |
-| Sprint 9 (Wk 12) | 10 | ____ |
-| **Sprint 10 (Wk 13)** | **10** | ____ |
+| Sprint 6 (Wk 8) | 12 | __12__ |
+| Sprint 7 (Wk 9) | 11 | __11__ |
+| Sprint 8 (Wk 10) | 12 | __12__ |
+| Sprint 9 (Wk 12) | 10 | __9__ |
+| **Sprint 10 (Wk 13)** | **10** | __10__ |
 
 **Seven sprints, seven empty Completed columns.** There are three sprints left after this one.
 Part E asks for actual hours per story, and if Sprint 9's row is still blank, fill it in from
@@ -450,19 +450,28 @@ there and never meant anything.
 
 | Story | Estimated | Actual hours | High, low, about right? |
 |---|---|---|---|
-| **US-9.4** (carry-over) | **1** | | |
-| US-10.1 | 3 | | |
-| US-10.2 | 2 | | |
-| US-10.3 | 4 | | |
+| **US-9.4** (carry-over) | **1** | 1 | about right |
+| US-10.1 | 3 | 4 | low |
+| US-10.2 | 2 | 2 | about right |
+| US-10.3 | 4 | 4 | about right |
 
-**Points completed:** ____ · **Running velocity:** ____
+**Points completed:** __10__ · **Running velocity:** __10__
 
 **Seventh sprint with an empty Completed column, and three sprints left to use the number on.**
 
 ## Sprint Review — one sentence
 
+> This sprint combine the Iterator and Composite patterns to simplify item retrieval, support nested containers,
+> enforce carry capacity, and restore container contents during undo.
+
 ## Retro — one thing to keep, one thing to change
+
+> Keep running tests after going through each user story to catch errors early.
+> Pay more attention to order of operations, especially when removing items from collections.
 
 **And one specific question this week:** US-10.1's tests passed unmodified after US-10.3 threw
 away the class they were written against. In one sentence, what does that tell you about what a
 test should assert?
+> Tests should assert the expected behavior rather than the specific implementation
+> so they remain valid even when the underlying code changes.
+

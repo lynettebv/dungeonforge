@@ -143,13 +143,13 @@ $C src/main/java/dungeonforge/items/Chest.java | grep -c 'implements Item'
 
 | | Before | After |
 |---|---|---|
-| files that know a room has two containers | 6 | |
-| collections a `Room` keeps items in | 2 | |
-| search methods in `TakeCommand` | 2 | |
-| `Chest` is an `Item` (yes/no) | no | |
-| files that sum item weight | 0 | |
-| `take <chest>` works (yes/no) | no | |
-| `totalLoot()` after dropping two items | unchanged | |
+| files that know a room has two containers | 6 | 0 |
+| collections a `Room` keeps items in | 2 | 1 |
+| search methods in `TakeCommand` | 2 | 0 |
+| `Chest` is an `Item` (yes/no) | no | yes |
+| files that sum item weight | 0 | 2(Player, TakeCommand) |
+| `take <chest>` works (yes/no) | no | yes |
+| `totalLoot()` after dropping two items | unchanged | +2 |
 
 *(After column at the end of the sprint. **Nothing in it may be a guess.**)*
 
@@ -191,52 +191,65 @@ mvn test
 **Paste all three.**
 
 ```
+1. $ ls src/main/java/dungeonforge/core/RoomContentsIterator.java
+ls: cannot access 'src/main/java/dungeonforge/core/RoomContentsIterator.java': No such file or directory
+
+2. $ grep -rl 'RoomContentsIterator' src/
+
+3. Tests run: 183, Failures: 0, Errors: 0, Skipped: 0
 
 ```
 
 **US-10.1's tests were written against a class that no longer exists, and they still pass. In one
 sentence: what were they actually asserting?**
+> They were asserting the iterator's contract rather than the specific class implementing it.
 
 
 ### The bug nobody reported
 
-**Read the version of `totalLoot()` you started the week with. What did it count?** ______
+**Read the version of `totalLoot()` you started the week with. What did it count?** ___Items inside chests.___
 
-**What did it NOT count?** ______
+**What did it NOT count?** ___Loose items on floor.___
 
-**Why was that invisible?** ______
+**Why was that invisible?** ___The existing tests didn't check whether loose items on the floor were included in total loot count.___
 
 **Paste your before-and-after measurement** — `totalLoot()` with nothing on the floor, then after
 dropping two items.
 
 ```
-
+| `totalLoot()` after dropping two items | unchanged | +2 |
 ```
 
 **One sentence, and be careful with it: did Iterator FIND this bug?** *(There is a wrong answer
 that sounds good.)*
 
-
+> No, rewriting the code exposed the bug, 
+> and using one shared traversal prevented either collection from being overlooked.
 ---
 
 ## 6. AFTER — what an iterator cannot do
 
-**After US-10.1, how many files still knew a room had two containers?** ______
+**After US-10.1, how many files still knew a room had two containers?** ___4___
 
 **Name them, and for each one say why `Room.contents()` could not serve it:**
 
 | File | Why not |
 |---|---|
-| | |
-| | |
-| | |
+| CommandParser.java | Needs to distinguish items on the floor from items inside a chest when describing the room. |
+| TurnSnapshot.java | Needs to remember where each item belongs so undo can restore it correctly. |
+| RoomPopulator.java | Needs to place chests and items into their appropriate collections. |
+| Room.java | Owns the collections and is responsible for how items are stored. |
 
 **One of those three still reads the room's collections directly in your finished code. Which,
 and is that a failure to finish the refactor? Answer yes or no and defend it.**
 
+> CommandParser.java(describeRoom()) - No, because it needs to communicate the room's structure to the player,
+> rather than simply traverse its items.
 
 **For the other two: what fixed them — a better iterator, or something else?**
 
+> The Composite Pattern fixed them by getting rid of the 2nd collection, 
+> changing the structure of the data rather than how it was traversed.
 
 ---
 
@@ -246,39 +259,45 @@ and is that a failure to finish the refactor? Answer yes or no and defend it.**
 
 **Head First puts `add()` on the Component and lets leaves throw (p. 364). You did not.**
 
-**Name one thing a caller cannot write because of that choice.** ______
+**Name one thing a caller cannot write because of that choice.** ___item.add(thing) without first establishing that the item is a Chest.___
 
-**Name one thing that cannot go wrong at run time because of it.** ______
+**Name one thing that cannot go wrong at run time because of it.** 
+> Calling add() on a Potion cannot throw an exception at runtime because the call will not compile.
 
 **Which would you choose for a library used by strangers? Is that the same answer you gave for
 this codebase?**
+> I would still choose safety because I prefer catching mistakes at compile time rather than runtime. 
+> Unlike our codebase, a public library would be used by thousands of developers 
+> who may not know the interface's limitations.
 
 
 ### The two walks
 
 | | walks | means |
 |---|---|---|
-| `take <name>` | | |
-| `loot` | | |
+| `take <name>` | the whole tree | Takes a specific item regardless of where it is stored. |
+| `loot` | the top level | Picks up everything in the room, with containers bringing their contents. |
 
 **One sentence: what goes wrong if `loot` walks the tree?**
-
+> Loot takes the chest first, causing the remaining take commands to fail 
+> because its contents are no longer in the room.
 
 ### Leaves
 
-**How many Leaf classes did you change this week?** ______
+**How many Leaf classes did you change this week?** ___0___
 
 **One sentence on what that number says about the pattern.**
-
+> Composite allows us to introduce a tree structure without the existing Leaf classes needing to know it exists.
 
 ### Retro line
 
 | Pattern | Gave | Took |
 |---|---|---|
-| Iterator | | |
-| Composite | | |
+| Iterator | One search path, less duplicated code, and a fix for the totalLoot() bug. | Callers that need to know where items are stored cannot rely on it alone. |
+| Composite | Chests can be carried, nested, and weighed like other items. | Partial uniformity because add() is not on Item, and more complex snapshots for undo. |
 
 **And: the composite walk yields a container before its contents. Name the player-facing bug
 that comes back if you reverse it.**
 
-
+> The player could have trouble picking up a chest by name because take could match
+> an item inside the chest before matching the chest itself.
