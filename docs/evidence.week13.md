@@ -13,17 +13,23 @@ commentary.
 Open `events/DamageMeter.java` and find where its warning level comes from.
 
 **Paste that line.** ______
+```bash
+this.threshold = (int)Math.round(threshold * GameConfig.getInstance().getDouble("playerStartingHp"));
+```
 
 **`playerStartingHp` is a constant in `config.json`. In one sentence: what is the meter supposed
 to be asking, and who is it asking instead?**
+> The DamageMetter is supposed to aks the player for its current max HP, but it asks GameConfig instead.
 
 
 **Now try to write a test that proves it is wrong.**
 
-**What stops you?** ______
+**What stops you?** ___Entity doesn't provide a setMaxHp method, so I can't change the player's max HP to test if
+DamageMeter adjusts its warning threshold.___
 
 **One sentence: why did this defect survive four sprints?**
-
+> This likely survived four sprints because there was no method to change the player's max HP 
+> and test if the warning adjusted. 
 
 ---
 
@@ -36,13 +42,21 @@ done
 ```
 
 **List them:** ______
+```bash
+src/main/java/dungeonforge/commands/CommandParser.java
+src/main/java/dungeonforge/commands/TakeCommand.java
+src/main/java/dungeonforge/commands/TurnSnapshot.java
+src/main/java/dungeonforge/core/GameWorld.java
+src/main/java/dungeonforge/core/Room.java
+src/main/java/dungeonforge/factory/RoomPopulator.java
+```
 
-**How many?** ______
+**How many?** ___6___
 
 **Now the sentence. Name the count and say what it is a count OF.** *(Two points. "Six files use
 getChest" is not it — six files know *something*, and naming that thing is the answer.)*
 
-> ____________________________________________________________________
+> ________Six files know that a room stores items in two separate places: the floor and the chest.________
 
 **And one more count:**
 
@@ -50,12 +64,13 @@ getChest" is not it — six files know *something*, and naming that thing is the
 grep -rln "carriedWeight\|totalWeight" src/main/java/
 ```
 
-**Result:** ______
+**Result:** ___60___
 
 **Every `Item` has declared `getWeight()` since Week 1. In one sentence, what does that result
 mean about the number on your status line?**
 
-
+> The number on the status line represents the player's configured carry capacity of 60
+> instead of the actual weight of the items being carried.
 ---
 
 ## 2. BEFORE — the two halves
@@ -65,10 +80,23 @@ Open `commands/TakeCommand.java`. Put `takeFromFloor()` and `takeFromChest()` si
 **Paste both:**
 
 ```java
+    private Item takeFromFloor() {
+        for (Item i : room().getFloorItems()) {
+            if (matches(i)) { room().getFloorItems().remove(i); return i; }
+        }
+        return null;
+    }
 
+    private Item takeFromChest() {
+        if (!room().hasChest()) return null;
+        for (Item i : room().getChest().getContents()) {
+            if (matches(i)) { room().getChest().getContents().remove(i); return i; }
+        }
+        return null;
+    }
 ```
 
-**Ignoring the collection each one walks, how many lines actually differ?** ______
+**Ignoring the collection each one walks, how many lines actually differ?** ___2 lines___
 
 **Now play the game.** `mvn -q exec:java`, then: go north, kill whatever is there, `look`,
 `take <the chest's name>`.
@@ -76,14 +104,31 @@ Open `commands/TakeCommand.java`. Put `takeFromFloor()` and `takeFromChest()` si
 **Paste those four lines of output:**
 
 ```
+  You hit Barrow Wight for 10.
+  ACHIEVEMENT: First Blood -- Defeat your first monster
+  Barrow Wight dies. +14 XP.
+  The room falls quiet.
+look
 
+  [L1R1] Level 1: Crypt
+  "Damp stone. Something drips in the dark, patiently."
+  Iron-bound Chest:
+    - Vial of Still Water [heals 21] (0.4kg, 25g)
+    - Vampiric Bone Shortsword [dmg 6] [drain 1] (2.0kg, 140g
+    - Grave Shroud [def 3] (3.0kg, 43g)
+  Exits: south, north
+take iron-bound chest
+
+  There is nothing like that here.
 ```
 
 **The game listed a chest, let you take something out of it, and then said it does not exist.
 Which of those three statements is false?**
 
+> That the chest doesn't exist is false. It clearly exists, this is evidenced by the look command.
 
-**Open `items/Chest.java` and read the comment at the top. When was it written?** ______
+
+**Open `items/Chest.java` and read the comment at the top. When was it written?** ___Week 4___
 
 ---
 
@@ -98,13 +143,13 @@ $C src/main/java/dungeonforge/items/Chest.java | grep -c 'implements Item'
 
 | | Before | After |
 |---|---|---|
-| files that know a room has two containers | | |
-| collections a `Room` keeps items in | | |
-| search methods in `TakeCommand` | | |
-| `Chest` is an `Item` (yes/no) | | |
-| files that sum item weight | | |
-| `take <chest>` works (yes/no) | | |
-| `totalLoot()` after dropping two items | | |
+| files that know a room has two containers | 6 | |
+| collections a `Room` keeps items in | 2 | |
+| search methods in `TakeCommand` | 2 | |
+| `Chest` is an `Item` (yes/no) | no | |
+| files that sum item weight | 0 | |
+| `take <chest>` works (yes/no) | no | |
+| `totalLoot()` after dropping two items | unchanged | |
 
 *(After column at the end of the sprint. **Nothing in it may be a guess.**)*
 
@@ -115,14 +160,22 @@ $C src/main/java/dungeonforge/items/Chest.java | grep -c 'implements Item'
 Finish US-10.2, then play the game again and try `take <the chest's name>`.
 
 **What happened?** ______
+```bash
+take iron-bound
+
+  There is nothing like that here.
+
+```
 
 **Complete this sentence:**
 
-> A chest is an `Item` now and I still cannot pick one up, because ______________________________
+> A chest is an `Item` now and I still cannot pick one up, because ______the room's iterator visits the contents of the 
+> chest but still not the chest itself.______
 
 
-**Which story owns that, and which of its acceptance criteria?** ______
-
+**Which story owns that, and which of its acceptance criteria?** ___US-10.3 AC7___
+___Given a chest on the floor, when I take the chest by name, then it goes into my inventory with its contents inside it,
+and when I take an item inside the chest, that works too.___
 ---
 
 ## 5. AFTER — the receipt
