@@ -30,22 +30,26 @@ jshell --class-path target/classes scripts/heavytake.jsh 2>/dev/null
 
 **0.1** Write the six numbers and the `heavytake` line.
 
-> ✍️ _your answer_
+> 0, 2, 0, 2, 1, 0 , floor 1 -> 0   carried false 
 
 **0.2** The walkthrough reaches level 4. Why does it never print "Deep Delver"?
 
-> ✍️ _your answer_
+> AchievementSystem unlocks it inside `case LEVEL_ENTERED`, and nothing publishes that event:
+> two consumers, zero publishers. The code that awards the Deep Delver has never run.
 
 **0.3** `populatorFor(` appears once in `GameWorld`. Is that one a call or a declaration, and what
 does that tell you?
 
-> ✍️ _your answer_
+> Declaration. One occurrence that is the declaration means zero callers: dead code, left behind when
+> levelGenerator took over the choice in Week 10.
 
 **0.4** `heavytake` puts a 99kg anvil on the floor and types `take anvil`. Your pack holds 60kg.
 Where is the anvil afterwards? Open `TakeCommand.doExecute` and name the two lines that are in
 the wrong order.
 
-> ✍️ _your answer_
+> Nowhere. The floor goes from 1 item to 0 and the player isn't carrying it. `it.remove()` runs
+> inside the search loop, and the `canCarry` check that can refuse comes after it. The refusal returns false with
+> the item already gone. Sprint 10's test checked that the player did not get the item and never checked the room.
 
 **0.5** After US-10.4, run everything again and write the results. Which number did not move,
 and why is that acceptable this sprint?
