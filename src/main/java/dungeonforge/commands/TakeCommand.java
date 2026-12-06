@@ -11,10 +11,11 @@ public class TakeCommand extends AbstractCommand {
     @Override
     protected boolean doExecute() {
         Item found = null;
-        for (java.util.Iterator<Item> it = room().contents(); it.hasNext(); ) {
+
+        java.util.Iterator<Item> it = room().contents();
+        while (it.hasNext()) {
             Item candidate = it.next();
             if (matches(candidate)) {
-                it.remove();
                 found = candidate;
                 break;
             }
@@ -30,7 +31,7 @@ public class TakeCommand extends AbstractCommand {
                     player().carriedWeight(), player().carryCapacity()));
             return false;
         }
-
+        it.remove();
         player().addItem(found);
         bus().publish(GameEvent.message("You take " + found.getName() + "."));
         return true;

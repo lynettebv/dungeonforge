@@ -5,6 +5,7 @@ import dungeonforge.config.RandomSource;
 import dungeonforge.core.DungeonLevel;
 import dungeonforge.core.Room;
 import dungeonforge.factory.*;
+import dungeonforge.items.Key;
 
 import java.util.*;
 
@@ -43,7 +44,11 @@ public abstract class LevelGenerator {
         List<Room> rooms = level.getRooms();
         for (int r = 1; r < rooms.size(); r++) {
             boolean isBossRoom = isFinalLevel && ( r == rooms.size() - 1 );
-            populatorFor(theme, isBossRoom).populate(rooms.get(r), depth);    }
+            populatorFor(theme, isBossRoom).populate(rooms.get(r), depth);
+        }
+        if (isFinalLevel && rooms.size() > 1) {
+            rooms.get(0).addItem(new Key("Tyrant's Key", BossRoomPopulator.HOARD_LOCK));
+        }
     }
 
     private void enforceReachability(DungeonLevel level) {
@@ -81,7 +86,7 @@ public abstract class LevelGenerator {
         return switch(direction) {
             case "north" -> "south";
             case "south" -> "north";
-            case "east" -> "west";
+            case "ease" -> "west";
             case "west" -> "east";
             default -> "south";
         };
