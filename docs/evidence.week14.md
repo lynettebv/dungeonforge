@@ -138,11 +138,12 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **3.1** Write the number. What should it be?
 
-> ✍️ _your answer_
+> 2 (status line and epilogue both say wielding Notched Shortsword) - should be 0, sword on the floor
 
 **3.2** Which command forgot something, and what?
 
-> ✍️ _your answer_
+> DropCommand removes item from inventory and never un-equips it. Player.equippedWeapon still points at an item
+> the player no longer carries.
 
 ---
 
@@ -163,17 +164,22 @@ US-10.4 adds three `== Level` lines, and those are not this story's doing.)
 
 **4.1** Write the seven numbers.
 
-> ✍️ _your answer_
+> 2, 0, 0, (file written), 0, 6, 196
 
 **4.2** `diff` printed 0 lines over a 419-line transcript with 30 blows in it. What does that
 prove, and what does it not prove?
 
-> ✍️ _your answer_
+> It proves that the pipeline calculates the same damage as the original implementation
+> for all 30 blows in this walkthrough. However, it does not prove that every possible attack
+> would produce the same result. The 240-case comparison test provides additional coverage by testing 3 states, 
+> 40 attack values, and 2 attack types.
 
 **4.3** Six new files and `Combat` got one line shorter. Was that a good trade *so far*?
 Be honest; §5 will change your answer.
 
-> ✍️ _your answer_
+> Not really. We added six new files to accomplish what two case arms and a helper method were already doing,
+> without changing the game's behavior. However, separating the damage rules should
+> make it easier to add new rules without modifying Combat.java.
 
 ---
 
@@ -201,32 +207,44 @@ printf 'equip sword\ndrop sword\nstatus\nquit\n' | java -cp target/classes dunge
 
 **5.1** How many tests failed the moment defense started working? Name them.
 
-> ✍️ _your answer_
+> 1 test failed: theStandardPipelineListsItsRulesInOrder. 
+> This test still expected the original three damage steps instead of the four steps that now include DefenseStep.
 
 **5.2** Every monster blow in the game just got 3 points weaker and 195 of 196 tests did not
 notice. Is that good news or bad news?
 
-> ✍️ _your answer_
+> Both. It is good because the existing pipeline tests create their own pipelines, so adding a new damage rule
+> does not break them. However, it is also bad because the previous tests did not verify 
+> how much damage the player actually receives during a real fight.
 
 **5.3** Write the eight numbers from the second block and paste the status line.
 
-> ✍️ _your answer_
+> 0, 1, 33, 59, 0, 0
+> Delver  HP 46/80  ATK 15  DEF 12  Gold 860  XP 430  Carry 33.4/60.0kg  
+> wielding Notched Shortsword [dmg 5] (2.5kg, 25g) wearing Direwolf pup
+> 0
 
 **5.4** Same 113 commands. Before: 30 blows, 247 damage, dead in the boss room. After: 33 blows,
 59 damage, alive. Why are there *more* blows?
 
-> ✍️ _your answer_
+> Before defense was implemented, the player died before finishing the boss fight. 
+> Now that defense and armor reduce incoming damage, the player survives long enough to finish the fight
+> and receive three additional blows.
 
 **5.5** `git diff --stat` on `Combat.java` printed nothing. Finish this sentence with numbers:
 "Adding the defense rule cost ___ new class(es) and ___ changed line(s) in the pipeline, and ___
 line(s) in `Combat`."
 
-> ✍️ _your answer_
+> Adding the defense rule cost 1 new class (DefenseStep), 1 additional line in DamagePipeline.standard(), 
+> and 0 changed lines in Combat.java.
 
 **5.6** 33 blows cost 59 points, under 2 a blow, with `DEF 12`. Which step is doing most of the
 work now, and is that a pattern problem or a numbers problem?
 
-> ✍️ _your answer_
+> MinimumDamageStep is doing most of the work because defense reduces most attacks to less than 1 damage. 
+> This is a game balance problem rather than a design pattern problem because armor values of 5–9
+> are relatively high compared to attack values of 5–15. The pipeline makes it easier to adjust individual damage rules
+> without modifying Combat.java.
 
 ---
 
