@@ -4,10 +4,7 @@ import dungeonforge.behavior.CombatStrategy;
 import dungeonforge.core.Monster;
 import dungeonforge.core.Player;
 import dungeonforge.core.Room;
-import dungeonforge.items.Armor;
-import dungeonforge.items.Chest;
-import dungeonforge.items.Item;
-import dungeonforge.items.Weapon;
+import dungeonforge.items.*;
 import dungeonforge.states.MonsterState;
 
 import java.util.ArrayList;
@@ -43,6 +40,7 @@ public final class TurnSnapshot {
     private final Map<Chest, List<Item>> chestContents = new IdentityHashMap<>();
     private final Weapon equipped;
     private final Armor worn;
+    private final List<Runnable> lockMementos = new ArrayList<>();
 
     private final Map<Monster, Integer> monsterHp = new IdentityHashMap<>();
     private final Map<Monster, CombatStrategy> monsterStrategies = new IdentityHashMap<>();
@@ -65,6 +63,7 @@ public final class TurnSnapshot {
         for (java.util.Iterator<Item> it = room.contents(); it.hasNext(); ) {
             Item i = it.next();
             if (i instanceof Chest c) chestContents.put(c, new ArrayList<>(c.getContents()));
+            if (i instanceof LockedChest lc) lockMementos.add(lc.memento());
         }
 
         for (Monster m : room.getMonsters()) {
@@ -95,6 +94,7 @@ public final class TurnSnapshot {
             e.getKey().getContents().clear();
             e.getKey().getContents().addAll(e.getValue());
         }
+        for (Runnable putBack : lockMementos) { putBack.run(); }
         for (Map.Entry<Monster, Integer> e : monsterHp.entrySet()) {
             e.getKey().setHp(e.getValue());
         }

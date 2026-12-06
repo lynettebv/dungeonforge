@@ -115,6 +115,7 @@ public class CommandParser {
 
         // --- MACRO: one word, many commands ---
         register("loot", (c, a) -> makeLootMacro(c));
+        register("unlock", UnlockCommand::new);
 
         register("undo", (c, a) -> new SimpleCommand("undo", () -> {
             if (c.getHistory().undoLast()) c.getBus().message("You take that back.");
@@ -209,6 +210,9 @@ public class CommandParser {
         for (Item i : room.getFloorItems()) {
             if (i instanceof Chest) continue;
             b.append("\n  On the floor: ").append(i.describe());
+            for (java.util.Iterator<Item> it = i.children(); it.hasNext(); ) {
+                b.append("\n     - ").append(it.next().describe());
+            }
         }
         for (Chest c : room.getChests()) {
             b.append("\n  ").append(c.describe()).append(":");

@@ -259,16 +259,22 @@ jshell --class-path target/classes scripts/worldcount.jsh 2>/dev/null
 
 **6.1** Write the two counts and the `worldcount` line.
 
-> ✍️ _your answer_
+> 5, 3, loot 35  monsters 26  boss-room getChests 1
 
 **6.2** Five call sites read a chest's contents. Name the files they are in.
 
-> ✍️ _your answer_
+> - CompositeIterator.java: 1 call site.
+> - TurnSnapshot.java: 3 call sites (one during capture and two during restore).
+> - CommandParser.java: 1 call site in the look command.
 
 **6.3** Prediction, before you code: three places ask `instanceof Chest`. A `LockedChest` will
 *not* be a `Chest`. What will each of those three places do when it meets one?
 
-> ✍️ _your answer_
+> All three places will skip LockedChest because it implements Item rather than extending Chest.
+>
+> - Room.getChests() will not return the locked chest.
+> - The look command will not recognize it as a chest or display its contents through the existing chest-specific code.
+> - TurnSnapshot will not capture its contents, meaning undo will not restore them.
 
 ---
 
