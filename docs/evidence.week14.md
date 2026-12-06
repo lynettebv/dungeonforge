@@ -293,36 +293,64 @@ bash scripts/verify_wk14.sh | tail -1
 
 **7.1** Write the three diff counts and the list of files.
 
-> ✍️ _your answer_
+> 0, 0, 0
+>BossRoomPopulator.java 
+>TurnSnapshot.java
+>UnlockCommand.java
 
 **7.2** `take` cannot reach inside a locked hoard and `TakeCommand.java` did not change. Explain
 how, naming the one method that makes it true.
 
-> ✍️ _your answer_
+> TakeCommand uses room.contents(), which uses CompositeIterator to traverse items through children(). 
+> LockedChest.children() returns an empty iterator while the chest is locked, so CompositeIterator 
+> cannot access the items inside it. TakeCommand does not need to know whether the chest is locked.
 
 **7.3** Paste the `worldcount` line. Loot went from 35 to ___ and monsters from 26 to ___.
 Account for the loot change item by item, and say what the monster number proves.
 
-> ✍️ _your answer_
+> loot 34  monsters 26  boss-room getChests 0
+
+> Loot went from 35 to 34 because two items are hidden inside the locked hoard (-2), and one key was added (+1). 
+> The monster count remained at 26 because placing the key did not require a random roll, 
+> so the existing random sequence was not disturbed.
 
 **7.4** `boss-room getChests` went from 1 to 0, and the hoard is still on the floor. Was your
 6.3 prediction right? Is this a bug today?
 
-> ✍️ _your answer_
+> Yes, my prediction was correct. getChests() checks instanceof Chest, 
+> and LockedChest implements Item rather than extending Chest. 
+> This is not currently a bug because look now handles other containers separately. 
+> However, it could become a problem if a future developer assumes getChests() returns every container in the room.
 
 **7.5** Paste the `WALK | grep` output. Which line shows protection and which shows the proxy
 getting out of the way?
 
-> ✍️ _your answer_
+```
+264:  You take Tyrant's Key.
+396:  On the floor: Tyrant's Hoard (locked, 11.5kg)
+399:  The Tyrant's Key turns. The Tyrant's Hoard opens.
+403:  On the floor: Tyrant's Hoard (11.5kg, 400g, 2 items)
+408:  You take Tyrant's Hoard.
+```
+> Line 396 demonstrates protection because the locked chest hides its contents, value, and item count.
+> ine 403 shows the proxy getting out of the way because the unlocked chest now displays
+> the information provided by the real Chest object.
+
 
 **7.6** The "locked" line says `11.5kg`. An empty chest weighs 5.0kg. What did the proxy just tell a
 player who has not found the key, and is that a defect?
 
-> ✍️ _your answer_
+> > Since an empty chest weighs 5.0kg and the locked chest weighs 11.5kg, 
+> the player knows that there are 6.5kg of contents inside without opening it. 
+> This is an information leak, but it is not a defect according to our acceptance criteria
+> because the proxy is required to report the actual weight of the chest even while locked.
 
 **7.7** File count and harness line.
 
-> ✍️ _your answer_
+> 104 production Java files (94 on the starter, 6 added for the damage pipeline,
+> 1 for DefenseStep, and 3 for Key, LockedChest, and UnlockCommand).
+>
+> 49 / 49 acceptance checks passed.
 
 ---
 
@@ -331,22 +359,33 @@ player who has not found the key, and is that a defect?
 **8.1 Pipeline.** One thing it bought, with a number from §5. One thing it cost, with a number
 from §4.
 
-> ✍️ _your answer_
+> Bought: Adding a new damage rule required only 1 new class, 1 additional line in DamagePipeline.standard(), 
+> and 0 changes to Combat.java.
+>
+> Cost: We added 6 new files without changing the game's behavior, as demonstrated by the 0 lines of difference
+> between the BEFORE and AFTER transcripts. Understanding the damage calculation now requires 
+> reading multiple classes instead of one method.
 
 **8.2 Proxy.** One thing it bought, with a number from §7. One thing it cost, with a number
 from §7.
 
-> ✍️ _your answer_
+> Bought: We were able to introduce a locked chest with 0 changed lines in 
+> CompositeIterator.java, TakeCommand.java, and Room.java.
+>
+> Cost: There were 3 existing instanceof Chest checks that could not recognize LockedChest.
+> TurnSnapshot needed a new memento() mechanism to restore
+> the lock state and contents without exposing the underlying Chest.
 
 **8.3** Hours per story, actual:
 
 | Story | Points | Hours |
 |---|---|---|
-| US-10.4 | 1 | |
-| US-11.1 | 3 | |
-| US-11.2 | 3 | |
-| US-11.3 | 3 | |
+| US-10.4 | 1 | 1 |
+| US-11.1 | 3 | 2 |
+| US-11.2 | 3 | 2 |
+| US-11.3 | 3 | 3 |
 
 **8.4 Retro line.** One sentence: what will you do differently in Sprint 12?
 
-> ✍️ _your answer_
+> In Sprint 12, I will verify that my walkthrough results match the expected starter behavior
+> before beginning implementation so I can catch discrepancies earlier.
