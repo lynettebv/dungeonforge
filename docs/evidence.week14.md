@@ -54,7 +54,11 @@ the wrong order.
 **0.5** After US-10.4, run everything again and write the results. Which number did not move,
 and why is that acceptable this sprint?
 
-> ✍️ _your answer_
+> 1, 2, 0, 2, 0, 0, floor 1 -> 1 carried false
+> The number of DELVE_SURVIVED publishers remained at 0. This is acceptable because US-10.4 focuses on
+> publishing LEVEL_ENTERED, fixing the take command, and removing unused code. Publishing DELVE_SURVIVED
+> is outside the scope of this sprint. The consumer counts also remained unchanged because the existing consumers 
+>did not need to be modified.
 
 ---
 
@@ -73,17 +77,29 @@ grep -c 'You die in the dark' /tmp/before-11.1.txt
 
 **1.1** Write the six numbers.
 
-> ✍️ _your answer_
+> 3, 3, 1, 30, 247, 2 (death is printed once by event & once in epilogue)
+
+> During my BEFORE evidence measurements, I discovered that my LevelGenerator.java used "east" in opposite(),
+> while the supplied Week 14 starter used "ease". This difference changed the dungeon layout despite using the same seed. 
+> Temporarily matching the starter reproduced the expected 30 blows, 247 total damage, and 2 death messages. 
+> It also produced 2 occurrences of Deep Delver after US-10.4.
 
 **1.2** Open `Combat.monsterActs`. A melee blow and a ranged blow are computed in two different
 `case` arms. List every rule about damage you can find in `Combat`, and say which arm applies it.
 
-> ✍️ _your answer_
+> 1. State damage multiplier: applied to both melee and ranged attacks through damageFrom().
+> 2. Minimum damage of 1 using Math.max(): applied to both attacks through damageFrom().
+> 3. Ranged damage multiplier of 0.8: applied only to ranged attacks.
+> 4. A second minimum damage check of 1: applied only to ranged attacks after the ranged multiplier.
+>
+> These four rules are spread across two case arms and a helper method, making the order of the damage calculations 
+> dependent on how the code is structured.
 
 **1.3** If you had to add "defense reduces damage" today, how many places in `Combat` would you
 edit?
 
-> ✍️ _your answer_
+> Two places: the melee attack arm and the ranged attack arm. Alternatively, I could modify damageFrom() in one place, 
+> but that would cause the ranged multiplier to be applied after defense. The current structure does not make the order of the damage rules explicit.
 
 ---
 
@@ -98,16 +114,19 @@ grep 'DEF' /tmp/before-11.1.txt | tail -1
 
 **2.1** Write the three numbers and paste the status line.
 
-> ✍️ _your answer_
+> 0, 0, 3, Delver  HP 0/80  ATK 15  DEF 3  Gold 688  XP 344  
+> Carry 21.9/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)
 
 **2.2** The status line says `DEF 3`. What has that 3 done for the player in eleven weeks?
 Answer with a number from 2.1.
 
-> ✍️ _your answer_
+> Nothing. There are 0 readers of getDefense(), meaning the player's defense 
+> of 3 has never been used to reduce incoming damage.
 
 **2.3** Every theme kit creates an `Armor`. What can a player do with one?
 
-> ✍️ _your answer_
+> The player can pick up armor, carry it in their inventory, and drop it, but cannot equip it. 
+> It takes up space in the player's carrying capacity without providing any defensive benefit.
 
 ---
 

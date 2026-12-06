@@ -81,7 +81,7 @@ public abstract class LevelGenerator {
         return switch(direction) {
             case "north" -> "south";
             case "south" -> "north";
-            case "east" -> "west";
+            case "ease" -> "west";
             case "west" -> "east";
             default -> "south";
         };
