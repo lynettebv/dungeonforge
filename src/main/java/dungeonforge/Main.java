@@ -27,6 +27,7 @@ import dungeonforge.session.GameSession;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -94,19 +95,27 @@ public final class Main {
         } else {
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(System.in, StandardCharsets.UTF_8));
-            while (session.isRunning()) {
-                session.prompt();
-                System.out.flush();
-                String line;
-                try { line = in.readLine(); } catch (Exception e) { break; }
-                if (line == null) break;
-                System.out.println();
-                session.runLine(line);
-            }
+            play(session, in, System.out);
         }
 
         System.out.println();
         System.out.println(session.epilogue());
+    }
+
+    // WEEK 15 (US-12.2): Console input and prompt
+    static void play(GameSession session, BufferedReader in, PrintStream out) {
+        while (session.isRunning()) {
+            out.print(session.prompt());
+            out.flush();
+
+            String line;
+            try { line = in.readLine(); } catch (Exception e) { break; }
+
+            if (line == null) break;
+
+            out.println();
+            session.runLine(line);
+        }
     }
 
     /** The console view. It prints; nothing else does. */

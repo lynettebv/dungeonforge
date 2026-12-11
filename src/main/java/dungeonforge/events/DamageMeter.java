@@ -17,10 +17,16 @@ public class DamageMeter implements GameEventListener {
 
     @Override
     public void onEvent(GameEvent event) {
-        if (haveWarned) return;
         if (event.getType().equals(EventType.DAMAGE_TAKEN)) {
             int warnAt = (int)Math.round(fraction * player.getMaxHp());
-            if (player.getHp() <= warnAt) {
+
+            // US-12.2: Re-arm the warning after the player recovers.
+            if (player.getHp() > warnAt) {
+                haveWarned = false;
+                return;
+            }
+
+            if (!haveWarned) {
                 bus.message(String.format(
                         "~~~ DANGER %s ROBINSON: You're dangerously close to death!!!\n      HP: %d, WARN: %d ~~~",
                         player.getName(), player.getHp(), warnAt));

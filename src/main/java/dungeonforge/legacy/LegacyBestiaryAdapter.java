@@ -54,15 +54,18 @@ public class LegacyBestiaryAdapter implements MonsterSource {
         return Math.max(1, parseInt(hitDice, 1)) * HP_PER_HIT_DIE + HP_BASE;
     }
 
-    private int attackFrom(String expression) {
-        String e = expression.toLowerCase().trim();  // Normalize table-top dice notation.
+    // WEEK 15 (US-12.2): Correct dice averages and signed bonuses
+    public static int attackFrom(String expression) {
+        String e = expression.toLowerCase(Locale.ROOT).trim().replace(" ", "");
         int d = e.indexOf('d');
         if (d < 0) return Math.max(1, parseInt(e, 3));
-        int plus = e.indexOf('+', d);
+
+        int sign = Math.max(e.indexOf('+', d), e.indexOf('-', d));
         int count = parseInt(e.substring(0, d), 1);
-        int sides = parseInt(plus < 0 ? e.substring(d+1) : e.substring(d + 1, plus), 6);
-        int bonus = plus < 0 ? 0 : parseInt(e.substring(plus + 1), 0);
-        return Math.max(1, count * ((sides + 1) / 2) + bonus);
+        int sides = parseInt(sign < 0 ? e.substring(d + 1) : e.substring(d + 1, sign), 6);
+        int bonus = sign < 0 ? 0 : parseInt(e.substring(sign), 0);
+
+        return Math.max(1, count * (sides + 1) / 2 + bonus);
     }
 
     private int experienceFor(int hp, int attack, String legacyId) {
