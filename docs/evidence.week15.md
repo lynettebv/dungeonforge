@@ -213,23 +213,27 @@ mvn javafx:run
 
 **5.1** Write the three numbers.
 
-> ✍️ _your answer_
+> 0, 0, 0
 
 **5.2** Play `walkthrough15.txt` in the window: arrows/WASD and Space where you can, a click on a
 gold square at least once, typing only where you must. Count each.
 
-> ✍️ _your answer_
+> Keyboard shortcuts: 5
+> Mouse clicks: 1
+> Typed commands: 4
 
 **5.3** Two classes could be called "the controller" this week. Name both, and say which one MVC
 means.
 
-> ✍️ _your answer_
+> DungeonView is the FXML controller, while PlayController is the MVC controller 
+> because it translates player input into game commands.
 
 **5.4** The pack panel is a `TreeView`, and `PackNode` builds it with one recursive method that
 never asks what kind of item it is holding. Which Week 13 method makes that possible, and what does
 a locked chest show?
 
-> ✍️ _your answer_
+> Item.children() allows PackNode to recursively build the inventory tree without checking item types.
+> A locked chest appears as a leaf with no visible children.
 
 ---
 

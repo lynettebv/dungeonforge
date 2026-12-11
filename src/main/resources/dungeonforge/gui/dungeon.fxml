@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="dungeonforge.gui.DungeonView"
+            fx:id="root"
+            prefWidth="1100"
+            prefHeight="750">
+
+    <top>
+        <VBox spacing="8" styleClass="header">
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label fx:id="titleLabel" styleClass="game-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="modeLabel" styleClass="mode"/>
+                <Label fx:id="outcomeLabel"/>
+            </HBox>
+
+            <Label text="Into the Rose-Tinted Abyss"
+                   styleClass="game-subtitle"/>
+            <Label fx:id="locationLabel"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="HP"/>
+                <ProgressBar fx:id="healthBar" prefWidth="220"/>
+                <Label fx:id="hpLabel"/>
+                <Label fx:id="statsLabel"/>
+            </HBox>
+
+            <Label fx:id="gearLabel"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="8" styleClass="map-panel">
+            <Pane fx:id="mapHolder" VBox.vgrow="ALWAYS">
+                <Canvas fx:id="mapCanvas" width="600" height="400"/>
+            </Pane>
+
+            <HBox spacing="18" alignment="CENTER" styleClass="map-legend">
+                <Label text="\@ Player" styleClass="legend-player"/>
+                <Label text="! Enemy" styleClass="legend-monster"/>
+                <Label text="\$ Loot" styleClass="legend-loot"/>
+                <Label text="&gt; Stairs" styleClass="legend-stairs"/>
+                <Label text="? Unknown"/>
+                <Label text=". Empty"/>
+            </HBox>
+
+            <Label text="Arrows/WASD: Move | Space: Attack | X: Down | L: Look | T: Take | U: Undo | Q: Quests"
+                   wrapText="true"
+                   styleClass="key-help"/>
+        </VBox>
+    </center>
+
+    <right>
+        <VBox spacing="8" prefWidth="350" styleClass="sidebar">            <Label text="Combat Log" styleClass="section-title"/>
+            <ListView fx:id="logList" VBox.vgrow="ALWAYS"/>
+
+            <Label text="Inventory" styleClass="section-title"/>
+            <TreeView fx:id="packTree" prefHeight="280" VBox.vgrow="ALWAYS"/>        </VBox>
+    </right>
+
+    <bottom>
+        <VBox spacing="10" styleClass="footer">
+            <Label text="Available Actions" styleClass="section-title"/>
+            <FlowPane fx:id="actionPane" hgap="8" vgap="8"/>
+
+            <HBox spacing="8">
+                <TextField fx:id="commandBox"
+                           promptText="Enter a command..."
+                           onAction="#submitCommand"
+                           HBox.hgrow="ALWAYS"/>
+
+                <Button text="Submit" onAction="#submitCommand"/>
+                <Button text="Quit" onAction="#quitGame"/>
+            </HBox>
+        </VBox>
+    </bottom>
+
+</BorderPane>

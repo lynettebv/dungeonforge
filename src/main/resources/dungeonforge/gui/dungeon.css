@@ -1,0 +1,199 @@
+/* DungeonForge - Rose Quartz dark fantasy theme */
+
+.root {
+    -fx-background-color: #211624;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+.label {
+    -fx-text-fill: #E9D6E9;
+}
+
+/* Main sections */
+
+.header,
+.footer,
+.sidebar,
+.map-panel {
+    -fx-padding: 15px;
+}
+
+.header,
+.footer {
+    -fx-background-color: #38243D;
+    -fx-border-color: #61405C;
+    -fx-border-width: 1px;
+}
+
+.sidebar {
+    -fx-background-color: #2D1D32;
+    -fx-border-color: #61405C;
+    -fx-border-width: 0 0 0 1px;
+}
+
+.map-panel {
+    -fx-background-color: #211624;
+}
+
+/* Headings */
+
+.game-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5BDD5;
+}
+
+.section-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F5BDD5;
+}
+
+.mode {
+    -fx-background-color: #493352;
+    -fx-background-radius: 12px;
+    -fx-padding: 6px 14px;
+    -fx-text-fill: #BEA1E2;
+}
+
+.key-help {
+    -fx-text-fill: #BEA1E2;
+    -fx-font-size: 12px;
+}
+
+/* Rose-colored action buttons */
+
+.button {
+    -fx-background-color: #D48BA5;
+    -fx-text-fill: #211624;
+    -fx-background-radius: 8px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 15px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #F5BDD5;
+    -fx-effect: dropshadow(gaussian, #D48BA5, 10, 0.2, 0, 0);
+}
+
+.button:pressed {
+    -fx-background-color: #B83C68;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Health bar */
+
+.progress-bar > .track {
+    -fx-background-color: #211624;
+    -fx-background-radius: 10px;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(
+            to right, #B83C68, #F5BDD5
+    );
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+}
+
+/* Command input */
+
+.text-field {
+    -fx-background-color: #211624;
+    -fx-text-fill: #F5BDD5;
+    -fx-prompt-text-fill: #BEA1E2;
+    -fx-border-color: #61405C;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 9px;
+}
+
+.text-field:focused {
+    -fx-border-color: #D48BA5;
+}
+
+/* Combat log and inventory */
+
+.list-view,
+.tree-view {
+    -fx-background-color: #211624;
+    -fx-border-color: #61405C;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 5px;
+}
+
+.list-cell,
+.tree-cell {
+    -fx-background-color: #211624;
+    -fx-text-fill: #E9D6E9;
+    -fx-padding: 6px;
+}
+
+.list-cell:filled:odd,
+.tree-cell:filled:odd {
+    -fx-background-color: #2D1D32;
+}
+
+.list-cell:filled:selected,
+.tree-cell:filled:selected {
+    -fx-background-color: #61405C;
+    -fx-text-fill: #F5BDD5;
+}
+
+.tree-cell > .tree-disclosure-node > .arrow {
+    -fx-background-color: #D48BA5;
+}
+
+/* Scrollbars */
+
+.scroll-bar {
+    -fx-background-color: #211624;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #61405C;
+    -fx-background-radius: 10px;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #61405C;
+    -fx-background-radius: 10px;
+}
+
+/* Custom subtitle */
+
+.game-subtitle {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 16px;
+    -fx-font-style: italic;
+    -fx-text-fill: #BEA1E2;
+}
+
+/* Map legend */
+
+.map-legend {
+    -fx-background-color: #38243D;
+    -fx-background-radius: 10px;
+    -fx-padding: 10px;
+}
+
+.legend-player {
+    -fx-text-fill: #F5BDD5;
+}
+
+.legend-monster {
+    -fx-text-fill: #E4779B;
+}
+
+.legend-loot {
+    -fx-text-fill: #E8C98B;
+}
+
+.legend-stairs {
+    -fx-text-fill: #BEA1E2;
+}
