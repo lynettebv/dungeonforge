@@ -54,8 +54,8 @@ public class TidyUpTest {
     private static final Map<String, String> OPPOSITE =
             Map.of("north", "south", "south", "north", "east", "west", "west", "east");
     private static final Map<String, int[]> STEP = Map.of(
-            "north", new int[]{0, -1}, "south", new int[]{0, 1},
-            "east", new int[]{1, 0}, "west", new int[]{-1, 0});
+            "north", new int[] {0, -1}, "south", new int[] {0, 1},
+            "east", new int[] {1, 0}, "west", new int[] {-1, 0});
 
     private static List<LevelGenerator> allShapes() {
         return List.of(new CorridorGenerator(), new CaveGenerator(), new RingGenerator(), new SpokeGenerator());
@@ -65,9 +65,7 @@ public class TidyUpTest {
         return shape.generate(1, new CryptThemeKit(new MonsterFactory()), rooms, false);
     }
 
-    /**
-     * Every level of the worlds made from seeds 1..count.
-     */
+    /** Every level of the worlds made from seeds 1..count. */
     private static List<DungeonLevel> levelsFromSeeds(int count) {
         List<DungeonLevel> out = new java.util.ArrayList<>();
         for (long seed = 1; seed <= count; seed++) {
@@ -80,9 +78,7 @@ public class TidyUpTest {
 
     private static List<GameEvent> record(GameSession s, EventType type) {
         List<GameEvent> seen = new ArrayList<>();
-        s.getBus().subscribe(e -> {
-            if (e.getType() == type) seen.add(e);
-        });
+        s.getBus().subscribe(e -> { if (e.getType() == type) seen.add(e); });
         return seen;
     }
 
@@ -90,9 +86,7 @@ public class TidyUpTest {
         return String.join("\n", s.transcript().subList(from, s.transcript().size()));
     }
 
-    /**
-     * An empty room with a locked chest worth 400g on the floor and a key for it in the pack.
-     */
+    /** An empty room with a locked chest worth 400g on the floor and a key for it in the pack. */
     private static GameSession standingAtA(String lockId, String keyOpens) {
         GameSession s = GameSession.start("Tester");
         Room here = s.getContext().getCurrentRoom();
@@ -170,11 +164,7 @@ public class TidyUpTest {
         Room start = ring.getRooms().get(0), at = start, came = null;
         for (int step = 0; step < 8; step++) {
             Room next = null;
-            for (Room n : at.getExits().values())
-                if (n != came) {
-                    next = n;
-                    break;
-                }
+            for (Room n : at.getExits().values()) if (n != came) { next = n; break; }
             came = at;
             at = next;
         }
@@ -192,28 +182,21 @@ public class TidyUpTest {
     @Test
     void aShapeThatInsistsOnAnImpossibleDoorFailsLoudly() {
         LevelGenerator broken = new LevelGenerator() {
-            @Override
-            protected void connectRooms(DungeonLevel level) {
+            @Override protected void connectRooms(DungeonLevel level) {
                 List<Room> rooms = level.getRooms();
                 connect(rooms.get(0), "north", rooms.get(1));
                 connect(rooms.get(1), "north", rooms.get(0));   // (0,-1) north is (0,-2), not (0,0)
             }
-
-            @Override
-            public String shapeName() {
-                return "broken";
-            }
+            @Override public String shapeName() { return "broken"; }
         };
         assertThrows(IllegalStateException.class, () -> level(broken, 4));
     }
+
     // ===================== US-12.2 : the small debts =====================
 
     private static int count(String haystack, String needle) {
         int n = 0, at = 0;
-        while ((at = haystack.indexOf(needle, at)) >= 0) {
-            n++;
-            at += needle.length();
-        }
+        while ((at = haystack.indexOf(needle, at)) >= 0) { n++; at += needle.length(); }
         return n;
     }
 
@@ -259,12 +242,10 @@ public class TidyUpTest {
         Player p = new Player("Tester");
         EventBus bus = new EventBus();
         List<String> heard = new ArrayList<>();
-        bus.subscribe(e -> {
-            if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!");
-        });
+        bus.subscribe(e -> { if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!"); });
         bus.subscribe(new DamageMeter(bus, p, 0.25));
         int low = (int) Math.round(0.25 * p.getMaxHp()) - 2;
-        int[] hpAtEachHit = {low, low - 1, p.getMaxHp() - 5, low};
+        int[] hpAtEachHit = { low, low - 1, p.getMaxHp() - 5, low };
         for (int hp : hpAtEachHit) {
             p.setHp(hp);
             bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN, "amount", 1));
@@ -277,9 +258,7 @@ public class TidyUpTest {
         Player p = new Player("Tester");
         EventBus bus = new EventBus();
         List<String> heard = new ArrayList<>();
-        bus.subscribe(e -> {
-            if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!");
-        });
+        bus.subscribe(e -> { if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!"); });
         bus.subscribe(new DamageMeter(bus, p, 0.25));
         for (int hp = 15; hp > 5; hp--) {
             p.setHp(hp);
@@ -293,5 +272,100 @@ public class TidyUpTest {
         for (java.lang.reflect.Method m : Chest.class.getDeclaredMethods()) {
             assertNotEquals("totalValue", m.getName(), "getValue() has done this job since Week 13");
         }
+    }
+
+    // ===================== US-12.3 : the delve can be won =====================
+
+    @Test
+    void openingTheHoardWinsAndPaysOutWhatIsInIt() {
+        GameSession s = standingAtA(BossRoomPopulator.HOARD_LOCK, BossRoomPopulator.HOARD_LOCK);
+        List<GameEvent> survived = record(s, EventType.DELVE_SURVIVED);
+        int goldBefore = s.getPlayer().getGold();
+        s.runLine("unlock");
+        assertTrue(s.getContext().isWon());
+        assertEquals(1, survived.size(), "the event two listeners have waited for since Week 5");
+        assertEquals(goldBefore + 400, s.getPlayer().getGold(), "the hoard's value is paid out");
+        assertEquals(s.getPlayer().getGold(), survived.get(0).getInt("gold"));
+        assertTrue(s.getContext().getState().isTerminal());
+    }
+
+    @Test
+    void openingAnyOtherLockDoesNotWin() {
+        GameSession s = standingAtA("cellar", "cellar");
+        List<GameEvent> survived = record(s, EventType.DELVE_SURVIVED);
+        s.runLine("unlock");
+        assertFalse(s.getContext().isWon());
+        assertEquals(0, survived.size());
+        assertFalse(s.getContext().getState().isTerminal());
+    }
+
+    @Test
+    void winningUnlocksSurvivorAndSaysVictory() {
+        GameSession s = standingAtA(BossRoomPopulator.HOARD_LOCK, BossRoomPopulator.HOARD_LOCK);
+        int mark = s.transcript().size();
+        s.runLine("unlock");
+        String after = said(s, mark);
+        assertTrue(after.contains("Survivor"), "AchievementSystem has had this case since Week 5");
+        assertTrue(after.contains("VICTORY"));
+    }
+
+    @Test
+    void deadQuitAndWonAreThreeDifferentEndings() {
+        GameSession won = standingAtA(BossRoomPopulator.HOARD_LOCK, BossRoomPopulator.HOARD_LOCK);
+        int m1 = won.transcript().size();
+        won.runLine("unlock");
+
+        GameSession quit = GameSession.start("Tester");
+        int m2 = quit.transcript().size();
+        quit.runLine("quit");
+
+        GameSession dead = GameSession.start("Tester");
+        int m3 = dead.transcript().size();
+        dead.getPlayer().takeDamage(10_000);
+        dead.getContext().syncState();
+
+        assertTrue(said(won, m1).contains("VICTORY"));
+        assertTrue(said(quit, m2).contains("leave the dungeon"));
+        assertFalse(said(quit, m2).contains("VICTORY"), "walking away is not winning");
+        assertTrue(said(dead, m3).contains("YOU DIED"));
+        assertFalse(quit.getContext().isWon());
+        assertFalse(dead.getContext().isWon());
+    }
+
+    @Test
+    void aHoardPickedUpStillLockedCanBeOpenedFromThePack() {
+        GameSession s = standingAtA(BossRoomPopulator.HOARD_LOCK, BossRoomPopulator.HOARD_LOCK);
+        s.runLine("take test hoard");
+        assertTrue(s.getContext().getCurrentRoom().getFloorItems().isEmpty(), "it is in the pack now");
+        s.runLine("unlock");
+        assertTrue(s.getContext().isWon(), "Week 14's unlock only looked at the floor");
+    }
+
+    @Test
+    void aDeadPlayerCannotClaimVictory() {
+        GameSession s = GameSession.start("Tester");
+        s.getPlayer().takeDamage(10_000);
+        s.getContext().claimVictory(500);
+        assertFalse(s.getContext().isWon());
+    }
+
+    @Test
+    void afterVictoryTheGameDoesNotGoOnAndCannotBeUndone() {
+        GameSession s = standingAtA(BossRoomPopulator.HOARD_LOCK, BossRoomPopulator.HOARD_LOCK);
+        s.runLine("unlock");
+        int gold = s.getPlayer().getGold();
+        Room here = s.getContext().getCurrentRoom();
+        s.runLine("undo");
+        s.runLine("north");
+        assertTrue(s.getContext().isWon());
+        assertSame(here, s.getContext().getCurrentRoom());
+        assertEquals(gold, s.getPlayer().getGold());
+    }
+
+    @Test
+    void theWeek15WalkthroughWinsOnTheDefaultSeed() throws Exception {
+        GameSession s = playWalkthrough();
+        assertTrue(s.getPlayer().isAlive());
+        assertTrue(s.getContext().isWon(), "107 keystrokes from the entrance to daylight");
     }
 }

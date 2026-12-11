@@ -1,5 +1,6 @@
 package dungeonforge.commands;
 
+import dungeonforge.factory.BossRoomPopulator;
 import dungeonforge.items.Item;
 import dungeonforge.items.Key;
 import dungeonforge.items.LockedChest;
@@ -18,6 +19,15 @@ public class UnlockCommand extends AbstractCommand {
         for (Item i : room().getFloorItems()) {
             if (i instanceof LockedChest lc && lc.isLocked() && matches(lc)) { target = lc; break; }
         }
+        // US-12.3: Search the pack if no locked chest is found on the floor.
+        if (target == null) {
+            for (Item i : player().getInventory()) {
+                if (i instanceof LockedChest lc && lc.isLocked() && matches(lc)) {
+                    target = lc;
+                    break;
+                }
+            }
+        }
         if (target == null) {
             bus().message("There is nothing locked here.");
             return false;
@@ -25,6 +35,12 @@ public class UnlockCommand extends AbstractCommand {
         for (Item i : player().getInventory()) {
             if (i instanceof Key k && target.unlock(k)) {
                 bus().message("The " + k.getName() + " turns. The " + target.getName() + " opens.");
+
+                // US-12.3: Opening the Tyrant's hoard wins the game.
+                if (BossRoomPopulator.HOARD_LOCK.equals(k.opens())) {
+                    ctx.claimVictory(target.getValue());
+                }
+
                 return true;
             }
         }

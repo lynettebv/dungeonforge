@@ -125,17 +125,36 @@ WALK | tail -6
 
 **3.1** Write the two numbers and paste the tail.
 
-> ✍️ _your answer_
+```
+0
+0
+
+You lay down your pack.
+=== YOU leave the dungeon behind === 'quests' for your record, or 'quit'.
+
+Delver  HP 39/80  ATK 15  DEF 9  Gold 894  XP 447  Carry 19.6/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)  wearing Scorched Plate
+Actions this session: 108   |   undo stack depth: 25
+```
 
 **3.2** After US-12.3, the same three commands.
 
-> ✍️ _your answer_
+```
+1
+1
+
+[Game Over | HP 39/80] > 
+  You lay down your pack.
+
+  Delver  HP 39/80  ATK 15  DEF 9  Gold 1114  XP 447  Carry 19.6/60.0kg  wielding Notched Shortsword [dmg 5] (2.5kg, 25g)  wearing Scorched Plate
+  Actions this session: 108   |   undo stack depth: 25
+```
 
 **3.3** `AchievementSystem` and `CombatLog` both handle `DELVE_SURVIVED`, and neither changed in
 US-12.3. What does that tell you about the Observer pattern you built in Week 5?
 
-> ✍️ _your answer_
-
+> This demonstrates loose coupling in the Observer pattern. 
+> By adding a publisher for DELVE_SURVIVED, both AchievementSystem and CombatLog 
+> can respond to the event without needing any changes to their existing code.
 ---
 
 ## 4. Observer — US-12.4 (measure 4.1 on the end of US-12.3, before any code)

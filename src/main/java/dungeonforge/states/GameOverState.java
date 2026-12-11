@@ -12,10 +12,11 @@ public class GameOverState implements GameState {
     @Override
     public void onEnter(GameContext ctx) {
         ctx.getBus().message(
-                ctx.getPlayer().isAlive()
+                ctx.isWon()
+                        ? "=== VICTORY ==="
+                        : ctx.getPlayer().isAlive()
                         ? "=== YOU leave the dungeon behind === 'quests' for your record, or 'quit'."
                         : "=== YOU DIED === 'quests' to see how far you got, or 'quit'."
-
         );
     }
 

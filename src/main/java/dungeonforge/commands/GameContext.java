@@ -5,6 +5,8 @@ import dungeonforge.core.GameWorld;
 import dungeonforge.core.Player;
 import dungeonforge.core.Room;
 import dungeonforge.events.EventBus;
+import dungeonforge.events.EventType;
+import dungeonforge.events.GameEvent;
 import dungeonforge.states.*;
 
 import java.util.List;
@@ -28,6 +30,9 @@ public class GameContext {
 
     private Room currentRoom;
     private boolean running = true;
+
+    // WEEK 15 (US-12.3): Victory tracking
+    private boolean won;
 
     private GameState state = new ExploringState();
 
@@ -59,6 +64,20 @@ public class GameContext {
 
         if (currentRoom.hasLivingMonsters()) transitionTo(new CombatState());
         else transitionTo(new ExploringState());
+    }
+
+    // WEEK 15 (US-12.3): Claim victory and award the hoard
+    public boolean isWon() {
+        return won;
+    }
+
+    public void claimVictory(int treasure) {
+        if (!player.isAlive() || state.isTerminal() || won) return;
+
+        won = true;
+        player.addGold(treasure);
+        bus.publish(GameEvent.of(EventType.DELVE_SURVIVED, "gold", player.getGold()));
+        transitionTo(new GameOverState());
     }
 
     public List<String> allowedVerbs() { return state.availableCommands(); }
