@@ -1,7 +1,9 @@
 package dungeonforge.core;
 
 import dungeonforge.behavior.Action;
+import dungeonforge.behavior.AggressiveStrategy;
 import dungeonforge.behavior.CombatStrategy;
+import dungeonforge.behavior.SkittishStrategy;
 import dungeonforge.config.GameConfig;
 import dungeonforge.damage.DamagePipeline;
 import dungeonforge.damage.Hit;
@@ -28,11 +30,9 @@ public class Combat {
 
     private final DamagePipeline pipeline;
 
-    public Combat(EventBus bus) {
-        this.bus = bus;
-        this.pipeline = DamagePipeline.standard();
-    }
+    public Combat(EventBus bus) { this(bus, DamagePipeline.standard()); }
 
+    /** A test, or a harder difficulty, hands in its own rules. Combat does not care which. */
     public Combat(EventBus bus, DamagePipeline pipeline) {
         this.bus = bus;
         this.pipeline = pipeline;
@@ -79,6 +79,7 @@ public class Combat {
 
         switch (action.getType()) {
             case ATTACK, RANGED_ATTACK -> {
+                // US-11.1. What the blow is worth is no longer decided here.
                 int dmg = pipeline.resolve(new Hit(m, player, action.getType()));
                 player.takeDamage(dmg);
                 bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN,

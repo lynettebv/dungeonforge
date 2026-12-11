@@ -14,19 +14,29 @@ public abstract class WeaponDecorator implements Weapon {
     protected abstract int valueBonus();
 
     @Override
-    public int getDamage() { return wrapped.getDamage(); }
+    public int getDamage() {
+        return wrapped.getDamage();
+    }
 
     @Override
-    public int lifesteal() { return wrapped.lifesteal(); }
+    public int lifesteal() {
+        return wrapped.lifesteal();
+    }
 
     @Override
-    public String getName() { return prefix() + " " + wrapped.getName(); }
+    public String getName() {
+        return prefix() + " " + wrapped.getName();
+    }
 
     @Override
-    public double getWeight() { return wrapped.getWeight(); }
+    public double getWeight() {
+        return wrapped.getWeight();
+    }
 
     @Override
-    public int getValue() { return wrapped.getValue() + valueBonus(); }
+    public int getValue() {
+        return wrapped.getValue() + valueBonus();
+    }
 
     @Override
     public Weapon peel() { return wrapped; }

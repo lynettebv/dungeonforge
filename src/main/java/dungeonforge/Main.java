@@ -5,7 +5,10 @@ import dungeonforge.commands.CommandHistory;
 import dungeonforge.commands.CommandParser;
 import dungeonforge.commands.GameContext;
 import dungeonforge.config.RandomSource;
-import dungeonforge.core.*;
+import dungeonforge.core.Combat;
+import dungeonforge.core.DungeonReport;
+import dungeonforge.core.GameWorld;
+import dungeonforge.core.Player;
 import dungeonforge.events.AchievementSystem;
 import dungeonforge.events.CombatLog;
 import dungeonforge.events.EventBus;
@@ -29,9 +32,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * WEEK 7 -- the game loop, after COMMAND.
+ *
+ * Compare gameLoop() below with the Week 6 version. It went from about seventy lines of
+ * if/else to four lines, and it no longer knows what any verb means:
+ *
+ *     Command c = parser.parse(line, ctx);
+ *     c.execute();
+ *     history.push(c);
+ *
+ * The loop is now a thing that could drive ANY command set. --script proves it: the same
+ * three lines replay a recorded session with no interactive input at all.
+ */
 public final class Main {
 
-    public static final String VERSION = "0.14.0";
+    public static final String VERSION = "0.15.0";
 
     private Main() { }
 

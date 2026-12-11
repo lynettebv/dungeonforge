@@ -1,11 +1,11 @@
 package dungeonforge.generate;
 
+import dungeonforge.items.Key;
 import dungeonforge.config.GameConfig;
 import dungeonforge.config.RandomSource;
 import dungeonforge.core.DungeonLevel;
 import dungeonforge.core.Room;
 import dungeonforge.factory.*;
-import dungeonforge.items.Key;
 
 import java.util.*;
 
@@ -36,6 +36,7 @@ public abstract class LevelGenerator {
     private void createRooms(DungeonLevel level, int depth, int roomCount) {
         for (int r = 0; r < roomCount; r++) level.addRoom(new Room("L" + depth + "R" + r));
     }
+
     private void markEntrance(DungeonLevel level, ThemeKit theme) {
         if (level.getRooms().isEmpty()) return;
         level.getRooms().get(0).setFlavor(theme.createRoomFlavor());
@@ -46,11 +47,12 @@ public abstract class LevelGenerator {
             boolean isBossRoom = isFinalLevel && ( r == rooms.size() - 1 );
             populatorFor(theme, isBossRoom).populate(rooms.get(r), depth);
         }
+        // US-11.3. The hoard is locked, so the level that holds it also holds its key: on the
+        // floor of the entrance, placed without a dice roll so no seed moves.
         if (isFinalLevel && rooms.size() > 1) {
             rooms.get(0).addItem(new Key("Tyrant's Key", BossRoomPopulator.HOARD_LOCK));
         }
     }
-
     private void enforceReachability(DungeonLevel level) {
         List<Room> rooms = level.getRooms();
         if (rooms.isEmpty()) return;
@@ -68,8 +70,8 @@ public abstract class LevelGenerator {
     }
 
     protected static void connect(Room a, String direction, Room b) {
-        a.link(direction, b);
-        b.link(opposite(direction), a);
+       a.link(direction, b);
+       b.link(opposite(direction), a);
     }
 
     protected boolean tryConnect(Room a, String direction, Room b) {
@@ -96,6 +98,10 @@ public abstract class LevelGenerator {
         return RandomSource.getInstance();
     }
 
+    /**
+     * The only place that chooses BETWEEN populators. Note that it returns the abstract type,
+     * so everything downstream is written against RoomPopulator and never against a subclass.
+     */
     private RoomPopulator populatorFor(ThemeKit theme, boolean isFinalRoom) {
         if (isFinalRoom) return new BossRoomPopulator(theme);
         if (rng().nextDouble() < 0.30) return new TreasureRoomPopulator(theme);

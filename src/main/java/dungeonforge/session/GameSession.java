@@ -1,6 +1,5 @@
 package dungeonforge.session;
 
-import dungeonforge.Main;
 import dungeonforge.commands.Command;
 import dungeonforge.commands.CommandHistory;
 import dungeonforge.commands.CommandParser;
@@ -47,16 +46,15 @@ public final class GameSession {
         player.addItem(new Hourglass(2));                 // US-5.4
         player.addItem(new dungeonforge.items.BasicWeapon("Notched Shortsword", 2.5, 25, 5));
 
-        // ORDER MATTERS, this is the only place that knows it. Every monster source has to be in the factory
-        // BEFORE the world is generated, bc generation is when monsters get placed.
+        // ORDER MATTERS, and this is the only place that know it. Every monster source has
+        // to be in the factory BEFORE the world is generated, because generation is when
+        // monsters get placed.
         MonsterFactory factory = new MonsterFactory();
         List<String> sourceReport = new ArrayList<>();
         sourceReport.add(registerInto(factory,
                 new LegacyBestiaryAdapter(
-                        new LegacyBestiary("bestiary.csv"),"bestiary.csv (0.4 export)")
+                        new LegacyBestiary("bestiary.csv"), "bestiary.csv (0.4 export)")
                 ));
-
-
 
         GameWorld world = new GameWorld(player, factory);
 
@@ -85,7 +83,6 @@ public final class GameSession {
         bus.message("Type 'help' for what you can do. You are carrying an hourglass -- 'use hourglass' rewinds a turn.");
         session.runLine("look");
         return session;
-
     }
 
     public void runLine(String line) {
@@ -99,7 +96,7 @@ public final class GameSession {
         MonsterFactory factory = new MonsterFactory();
         List<String> sourceReport = new ArrayList<>();
         registerInto(factory, new LegacyBestiaryAdapter(
-                        new LegacyBestiary("bestiary.csv"),"bestiary.csv (0.4 export)")
+                        new LegacyBestiary("bestiary.csv"), "bestiary.csv (0.4 export)")
         );
         return new GameWorld(new Player(playerName), factory);
     }
@@ -107,34 +104,34 @@ public final class GameSession {
     public boolean isRunning() { return ctx.isRunning(); }
 
     public String prompt() {
-       return "\n["+ctx.getState().name()+" | HP " + ctx.getPlayer().getHp() + "/"
+        return "\n["+ctx.getState().name()+" | HP " + ctx.getPlayer().getHp() + "/"
                 + ctx.getPlayer().getMaxHp() + "] > ";
     }
 
     public String epilogue() {
         StringBuilder sb = new StringBuilder();
         sb.append("  ").append(player.describe()).append("\n");
-        if (!player.isAlive()) sb.append(" You die in the dark.\n");
-        sb.append(" Actions this session: ").append(history.replayLog().size())
-                .append("  |  undo stack depth: ").append(history.depth());
+        if (!player.isAlive()) sb.append("  You die in the dark.\n");
+        sb.append("  Actions this session: ").append(history.replayLog().size())
+                .append("   |   undo stack depth: ").append(history.depth());
         return sb.toString();
     }
 
-    private static String registerInto(MonsterFactory factory, MonsterSource source) {
+    private static String  registerInto(MonsterFactory factory, MonsterSource source) {
         int before = factory.blueprintCount();
-        for (MonsterDef def : source.definitions()) factory.register(def);
+        for(MonsterDef def : source.definitions()) factory.register(def);
         return source.sourceName() + ": " + (factory.blueprintCount() - before) + " blueprints";
     }
 
     public List<String> transcript() {return List.copyOf(transcript);}
 
-    public List<String> sourceReport() { return List.copyOf(this.sourceReport); }
-    public Player getPlayer() { return this.player; }
-    public GameWorld getWorld() { return this.world; }
-    public GameContext getContext() { return this.ctx; }
-    public CommandHistory getHistory() { return this.history; }
-    public EventBus getBus() { return this.bus; }
-    public int listenerCount() { return bus.listenerCount(); }
+    public List<String> sourceReport() {return List.copyOf(this.sourceReport);}
+    public Player getPlayer() {return this.player;}
+    public GameWorld getWorld() {return this.world;}
+    public GameContext getContext() {return this.ctx;}
+    public CommandHistory getHistory() {return this.history;}
+    public EventBus getBus() {return this.bus;}
+    public int listenerCount() {return bus.listenerCount();}
 
     private final class TranscriptRecorder implements GameEventListener {
         private final CombatLog formatter = new CombatLog(1);

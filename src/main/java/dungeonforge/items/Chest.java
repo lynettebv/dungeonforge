@@ -36,7 +36,9 @@ public class Chest implements Item {
     }
 
     @Override
-    public Iterator<Item> children() { return this.contents.iterator(); }
+    public Iterator<Item> children() {
+        return contents.iterator();
+    }
 
     @Override
     public boolean isContainer() {
@@ -46,7 +48,7 @@ public class Chest implements Item {
     public List<Item> getContents() { return contents; }
 
     public void add(Item item)     {
-        if (item == this) throw new IllegalArgumentException("a chest cannot contain itself");
+        if (item == this) throw new IllegalArgumentException("a chest cannot contain itself.");
         contents.add(item);
     }
 

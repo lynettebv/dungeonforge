@@ -206,12 +206,13 @@ public class CommandParser {
                 if (m.isAlive()) b.append(" ").append(m.describe());
             }
         }
-
         for (Item i : room.getFloorItems()) {
             if (i instanceof Chest) continue;
             b.append("\n  On the floor: ").append(i.describe());
+            // US-11.3. Anything else that holds things lists them the way a chest does. A
+            // locked chest has no children to list, and this line does not need to know why.
             for (java.util.Iterator<Item> it = i.children(); it.hasNext(); ) {
-                b.append("\n     - ").append(it.next().describe());
+                b.append("\n    - ").append(it.next().describe());
             }
         }
         for (Chest c : room.getChests()) {
@@ -219,7 +220,6 @@ public class CommandParser {
             for (java.util.Iterator<Item> it = c.children(); it.hasNext(); ) {
                 b.append("\n    - ").append(it.next().describe());
             }
-
         }
 
         b.append("\n  Exits: ").append(String.join(", ", room.getExits().keySet()));

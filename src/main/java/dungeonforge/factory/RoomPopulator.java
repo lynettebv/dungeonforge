@@ -49,6 +49,10 @@ public abstract class RoomPopulator {
     /** A HOOK. Subclasses MAY override; most do not. Default: no chest. */
     protected Chest createChest(int depth) { return null; }
 
+    /**
+     * Hook, Week 14 (US-11.3). How the finished chest is put in the room. The default puts
+     * the chest itself there; a subclass may put something there that stands in for it.
+     */
     protected Item present(Chest chest, int depth) { return chest; }
 
     /** For the sprint review, so a level can report what kind of rooms it produced. */

@@ -25,7 +25,7 @@ public class CompositeIterator implements Iterator<Item> {
     @Override
     public Item next() {
         if (!hasNext()) throw new NoSuchElementException();
-        Iterator<Item> top =  stack.peek();
+        Iterator<Item> top = stack.peek();
         Item item = top.next();
         lastUsed = top;
         descendInto = null;

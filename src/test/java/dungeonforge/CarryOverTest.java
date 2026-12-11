@@ -38,6 +38,7 @@ public class CarryOverTest {
 
         Weapon w = EnchantmentRegistry.apply("  FLAMING ", new BasicWeapon("Iron Sword", 3.0, 40, 8));
         assertEquals("Flaming Iron Sword", w.getName());
+
         assertFalse(EnchantmentRegistry.isKnown("sparkly"), "unknown is still unknown");
     }
 
@@ -49,7 +50,7 @@ public class CarryOverTest {
         }
     }
 
-    // ===================== US-9.4 : carried from Sprint 9 =====================
+    // ==================== US-9.4, carried from spring 9 =========================
 
     @Test
     void theDamageWarningTracksThePlayersOwnMaximumNotTheStartingValue() {
@@ -62,18 +63,16 @@ public class CarryOverTest {
         int originalMax = p.getMaxHp(); // 80
         p.setMaxHp(originalMax * 2); // 160
 
-        int between = (int)Math.round(0.25 * originalMax) + 10;
+        int between  = (int)Math.round(0.25 * originalMax) + 10;
 
         p.setHp((int)Math.round(0.25 * p.getMaxHp()) + 10);
         bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN, "amount", 1));
-        assertTrue(heard.stream().noneMatch(s -> s.contains("DANGER")),
-                "50 of 160 is not nearly dead");
+        assertTrue(heard.stream().noneMatch( s -> s.contains("DANGER")), "50 of 160 is not nearly dead");
 
         p.setHp(between);
         bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN, "amount", 1));
-        assertTrue(heard.stream().anyMatch(s -> s.contains("DANGER")),
+        assertTrue(heard.stream().anyMatch( s -> s.contains("DANGER")),
                 "30 of 160 is below a quarter, so the warning must fire");
-
     }
 
     // ===================== US-10.4 : the Sprint 10 carry-over =====================

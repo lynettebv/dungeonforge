@@ -4,13 +4,13 @@ import dungeonforge.items.Item;
 import dungeonforge.items.Key;
 import dungeonforge.items.LockedChest;
 
-import java.util.concurrent.locks.Lock;
-
+/**
+ * unlock [name] -- tries every key the player carries on the first locked chest in the room
+ * whose name matches. This is the one command that is allowed to know LockedChest exists.
+ */
 public class UnlockCommand extends AbstractCommand {
 
-    public UnlockCommand(GameContext ctx, String args) {
-        super(ctx, args);
-    }
+    public UnlockCommand(GameContext ctx, String args) { super(ctx, args); }
 
     @Override
     protected boolean doExecute() {

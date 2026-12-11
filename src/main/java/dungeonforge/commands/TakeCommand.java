@@ -11,7 +11,6 @@ public class TakeCommand extends AbstractCommand {
     @Override
     protected boolean doExecute() {
         Item found = null;
-
         java.util.Iterator<Item> it = room().contents();
         while (it.hasNext()) {
             Item candidate = it.next();
@@ -31,6 +30,8 @@ public class TakeCommand extends AbstractCommand {
                     player().carriedWeight(), player().carryCapacity()));
             return false;
         }
+        // US-10.4. Remove it only now that we know it has somewhere to go. Sprint 10 removed it
+        // first, so an item too heavy to carry left the room and arrived nowhere.
         it.remove();
         player().addItem(found);
         bus().publish(GameEvent.message("You take " + found.getName() + "."));

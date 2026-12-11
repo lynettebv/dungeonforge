@@ -1,7 +1,7 @@
 package dungeonforge.items;
 
 /**
- * WEEK 9 STARTER -- a weapon that drinks. One enchantment.
+ * WEEK 9 STARTER -- a weapon that burns. One enchantment.
  *
  * PART OF THE PROBLEM. Do not improve this class. Count it.
  */

@@ -26,6 +26,7 @@ public class MoveCommand extends AbstractCommand {
         DungeonLevel from = ctx.getWorld().levelContaining(room());
         ctx.setCurrentRoom(next);
         DungeonLevel to = ctx.getWorld().levelContaining(next);
+        // US-10.4. Two listeners have waited for this event since Week 5 and nothing sent it.
         if (to.getDepth() != from.getDepth()) {
             bus().publish(GameEvent.of(EventType.LEVEL_ENTERED,
                     "depth", to.getDepth(), "theme", to.getThemeName()));

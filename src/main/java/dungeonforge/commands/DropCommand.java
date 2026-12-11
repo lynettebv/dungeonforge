@@ -23,6 +23,7 @@ public class DropCommand extends AbstractCommand {
             return false;
         }
         player().removeItem(item);
+        // US-11.2. What you put down, you are no longer holding or wearing.
         if (item == player().getEquippedWeapon()) player().unequip();
         if (item == player().getWornArmor()) player().wear(null);
         room().getFloorItems().add(item);

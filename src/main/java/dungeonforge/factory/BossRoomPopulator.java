@@ -19,10 +19,12 @@ public class BossRoomPopulator extends RoomPopulator {
 
     public BossRoomPopulator(ThemeKit theme) { super(theme); }
 
+    /** The id of the lock on the hoard. The key that fits it carries the same id. */
     public static final String HOARD_LOCK = "hoard";
 
     @Override public String kind() { return "boss"; }
 
+    /** The hoard goes into the room behind a lock. Nothing else in this class changed. */
     @Override
     protected Item present(Chest chest, int depth) {
         return new LockedChest(chest, HOARD_LOCK);

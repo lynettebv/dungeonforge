@@ -137,7 +137,7 @@ class IteratorCompositeTest {
         putContainerIn(chestOnly, c);
         assertEquals(2, drain(chestOnly.contents()).size(),
                 "the container and the thing in it. Before US-10.3 this was 1, because the "
-                        + "container was kept in a field of its own and never walked.");
+              + "container was kept in a field of its own and never walked.");
 
         Room empty = new Room("C");
         assertFalse(empty.contents().hasNext(), "and nothing at all must say so");
@@ -188,11 +188,11 @@ class IteratorCompositeTest {
         // fixed by REMOVING the structure they were working around. That is what happened: the
         // second collection is gone, so there is no longer a "where" for them to need.
         for (String f : List.of("commands/TakeCommand.java", "core/GameWorld.java",
-                "commands/TurnSnapshot.java", "factory/RoomPopulator.java",
-                "commands/CommandParser.java")) {
+                                "commands/TurnSnapshot.java", "factory/RoomPopulator.java",
+                                "commands/CommandParser.java")) {
             String code = source(f);
             assertFalse(code.contains("getChest()") || code.contains("hasChest()")
-                            || code.contains("setChest("),
+                     || code.contains("setChest("),
                     f + " still names the two-container API");
         }
     }
@@ -206,8 +206,8 @@ class IteratorCompositeTest {
 
         assertEquals(atGeneration + 2, world.totalLoot(),
                 "totalLoot() used to count container contents only. Generation puts nothing "
-                        + "loose on a floor, so the missing branch was invisible until a player dropped "
-                        + "something. Writing the walk ONCE is what fixed it -- not the pattern.");
+              + "loose on a floor, so the missing branch was invisible until a player dropped "
+              + "something. Writing the walk ONCE is what fixed it -- not the pattern.");
     }
 
     // ===================== US-10.2 : the COMPOSITE =====================
@@ -275,8 +275,8 @@ class IteratorCompositeTest {
         String code = source("items/Item.java");
         assertFalse(code.contains("void add("),
                 "Head First puts add() on the Component and lets leaves throw (p. 364). We "
-                        + "did not. The cost is that you cannot call add() against an Item, and D2 of "
-                        + "the clinic asks you to defend that trade.");
+              + "did not. The cost is that you cannot call add() against an Item, and D2 of "
+              + "the clinic asks you to defend that trade.");
         assertTrue(code.contains("children()"), "traversal belongs on the Component");
     }
 
@@ -350,7 +350,7 @@ class IteratorCompositeTest {
         run("take iron-bound");
         assertTrue(player.getInventory().contains(c),
                 "and so must the container. Before US-10.2 the game listed the chest and then "
-                        + "said 'There is nothing like that here.'");
+              + "said 'There is nothing like that here.'");
         assertTrue(r.getFloorItems().isEmpty());
     }
 
@@ -369,7 +369,7 @@ class IteratorCompositeTest {
         assertTrue(history.undoLast());
         assertEquals(2, c.directCount(),
                 "the snapshot records what every container held, at any depth. A shallow copy "
-                        + "of the floor list would have shared the chest and lost this.");
+              + "of the floor list would have shared the chest and lost this.");
         assertEquals(0, player.getInventory().size());
     }
 
@@ -408,8 +408,8 @@ class IteratorCompositeTest {
         for (int i = 0; i < 4; i++) run("take anvil");
         assertTrue(player.carriedWeight() <= player.carryCapacity(),
                 "the capacity has been printed on the status line since Week 1 and compared "
-                        + "with nothing until US-10.3. Carrying " + player.carriedWeight() + " of "
-                        + player.carryCapacity() + " would mean it still is.");
+              + "with nothing until US-10.3. Carrying " + player.carriedWeight() + " of "
+              + player.carryCapacity() + " would mean it still is.");
     }
 
     @Test
@@ -425,7 +425,7 @@ class IteratorCompositeTest {
         run("loot");
         assertEquals(2, player.getInventory().size(),
                 "the chest and the coin -- not the chest, the coin AND the two potions. A "
-                        + "composite iterator is a tool, not an obligation.");
+              + "composite iterator is a tool, not an obligation.");
         assertEquals(2, c.directCount(), "the potions came along inside the box");
     }
 }

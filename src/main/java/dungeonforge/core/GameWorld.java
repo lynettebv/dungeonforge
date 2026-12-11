@@ -8,28 +8,31 @@ import dungeonforge.generate.GeneratorRegistry;
 import dungeonforge.generate.LevelGenerator;
 import dungeonforge.items.Item;
 
-
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * WEEK 1 -- the world.
  * WEEK 3 -- configuration and randomness come from singletons.
  * WEEK 4 -- creation is gone.
  * WEEK 10 STARTER -- and three level SHAPES have arrived, which undid some of Week 4's work.
-
+ *
  * ==================== READ THIS BEFORE PART A ====================
  * Week 7's linkRooms() built one shape: a straight corridor. Since then two more shapes have
  * been added, and each one was written by copying the previous method and changing the middle.
-
+ *
  * The three builders below are 90% the same code. Read them side by side -- literally, two
  * windows -- and find the differences. There are more than you expect, and only ONE of them is
  * about the shape of the level.
-
+ *
  * The other differences are DRIFT: steps that one copy does and another forgot. Nothing told
  * anybody. The compiler is perfectly happy. The tests pass. And two of the three shapes
  * produce levels you cannot finish.
-
+ *
  * Run `mvn -q exec:java -Dexec.args="--report"` and read the table before you read the code.
  * =================================================================
  */
@@ -66,15 +69,7 @@ public class GameWorld {
         linkLevelsTogether();
     }
 
-
-
-    /*
-      WEEK 10 STARTER (provided) -- breadth-first search from the entrance, then throw away
-      anything it could not get to.
-
-      There is nothing wrong with this method. The problem is that calling it is OPTIONAL, and
-      one of the three builders above does not.
-     */
+    // =====================================================================================
 
     /** The stairs between levels. The last room of each level leads down to the next. */
     private void linkLevelsTogether() {
@@ -112,7 +107,7 @@ public class GameWorld {
         int n = 0;
         for (DungeonLevel l : levels) {
             for (Room r : l.getRooms()) {
-                for(java.util.Iterator<Item> it = r.contents(); it.hasNext(); it.next()) n++;
+                for( java.util.Iterator<Item> it = r.contents(); it.hasNext(); it.next()) n++;
             }
         }
         return n;

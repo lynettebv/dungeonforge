@@ -11,11 +11,9 @@ public class FlamingWeapon extends WeaponDecorator {
 
     public FlamingWeapon(Weapon wrapped) { super(wrapped); }
 
-    @Override
-    protected String prefix() { return "Flaming"; }
+    @Override protected String prefix() { return "Flaming"; }
 
-    @Override
-    protected int valueBonus() { return 60; }
+    @Override protected int valueBonus() { return 60; }
 
     @Override
     public int getDamage() {

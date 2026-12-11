@@ -4,7 +4,11 @@ import dungeonforge.behavior.CombatStrategy;
 import dungeonforge.core.Monster;
 import dungeonforge.core.Player;
 import dungeonforge.core.Room;
-import dungeonforge.items.*;
+import dungeonforge.items.Armor;
+import dungeonforge.items.Chest;
+import dungeonforge.items.Item;
+import dungeonforge.items.LockedChest;
+import dungeonforge.items.Weapon;
 import dungeonforge.states.MonsterState;
 
 import java.util.ArrayList;
@@ -63,6 +67,8 @@ public final class TurnSnapshot {
         for (java.util.Iterator<Item> it = room.contents(); it.hasNext(); ) {
             Item i = it.next();
             if (i instanceof Chest c) chestContents.put(c, new ArrayList<>(c.getContents()));
+            // US-11.3. The line above cannot see through a LockedChest, and must not be able
+            // to. The proxy is asked for a way to restore itself instead.
             if (i instanceof LockedChest lc) lockMementos.add(lc.memento());
         }
 
@@ -94,7 +100,7 @@ public final class TurnSnapshot {
             e.getKey().getContents().clear();
             e.getKey().getContents().addAll(e.getValue());
         }
-        for (Runnable putBack : lockMementos) { putBack.run(); }
+        for (Runnable putBack : lockMementos) putBack.run();
         for (Map.Entry<Monster, Integer> e : monsterHp.entrySet()) {
             e.getKey().setHp(e.getValue());
         }
