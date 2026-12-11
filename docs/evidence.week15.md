@@ -106,7 +106,11 @@ old test wrong, or was it right about a different program?
 
 **2.5** After US-12.2, run the three commands again.
 
-> ✍️ _your answer_
+> printf 'look\nstatus\nquit\n' | java -cp target/classes dungeonforge.Main 2>/dev/null | grep -c '] >': 3
+>
+> J dice.jsh: crypt_warden attack 10, hoarfrost_elk attack 6.
+>
+> J meter.jsh: warnings 2.
 
 ---
 

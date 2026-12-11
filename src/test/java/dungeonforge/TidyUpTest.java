@@ -206,4 +206,92 @@ public class TidyUpTest {
         };
         assertThrows(IllegalStateException.class, () -> level(broken, 4));
     }
+    // ===================== US-12.2 : the small debts =====================
+
+    private static int count(String haystack, String needle) {
+        int n = 0, at = 0;
+        while ((at = haystack.indexOf(needle, at)) >= 0) {
+            n++;
+            at += needle.length();
+        }
+        return n;
+    }
+
+    @Test
+    void theConsoleShowsAPromptBeforeEveryLineItReads() {
+        GameSession s = GameSession.start("Tester");
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        Main.play(s, new java.io.BufferedReader(new java.io.StringReader("look\nstatus\n")),
+                new java.io.PrintStream(bytes, true));
+        String shown = bytes.toString();
+        assertEquals(3, count(shown, "] > "), "before look, before status, and before end of input");
+        assertTrue(shown.contains("HP " + s.getPlayer().getHp() + "/" + s.getPlayer().getMaxHp()));
+    }
+
+    @Test
+    void theConsoleStopsPromptingWhenTheSessionStops() {
+        GameSession s = GameSession.start("Tester");
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        Main.play(s, new java.io.BufferedReader(new java.io.StringReader("quit\nlook\nlook\n")),
+                new java.io.PrintStream(bytes, true));
+        assertEquals(1, count(bytes.toString(), "] > "), "nothing is read after quit");
+    }
+
+    @Test
+    void diceAverageIsRoundedDownOnceNotOncePerDie() {
+        assertEquals(3, LegacyBestiaryAdapter.attackFrom("1d6"), "3.5 -> 3");
+        assertEquals(7, LegacyBestiaryAdapter.attackFrom("2d6"), "7, not 2 x 3");
+        assertEquals(10, LegacyBestiaryAdapter.attackFrom("3d6"), "10.5 -> 10, not 9");
+        assertEquals(10, LegacyBestiaryAdapter.attackFrom("2d6+3"));
+        assertEquals(6, LegacyBestiaryAdapter.attackFrom("2D4 + 1"), "capitals and spaces");
+        assertEquals(7, LegacyBestiaryAdapter.attackFrom("7"), "a flat number is a flat number");
+    }
+
+    @Test
+    void aMinusBonusIsSubtractedNotMistakenForTheSides() {
+        assertEquals(2, LegacyBestiaryAdapter.attackFrom("1d8-2"), "4 - 2; Week 12 made this a d6");
+        assertEquals(4, LegacyBestiaryAdapter.attackFrom("2d6-3"));
+        assertEquals(1, LegacyBestiaryAdapter.attackFrom("1d4-5"), "never below one");
+    }
+
+    @Test
+    void theDamageWarningComesBackAfterThePlayerRecovers() {
+        Player p = new Player("Tester");
+        EventBus bus = new EventBus();
+        List<String> heard = new ArrayList<>();
+        bus.subscribe(e -> {
+            if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!");
+        });
+        bus.subscribe(new DamageMeter(bus, p, 0.25));
+        int low = (int) Math.round(0.25 * p.getMaxHp()) - 2;
+        int[] hpAtEachHit = {low, low - 1, p.getMaxHp() - 5, low};
+        for (int hp : hpAtEachHit) {
+            p.setHp(hp);
+            bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN, "amount", 1));
+        }
+        assertEquals(2, heard.size(), "warn, stay quiet while still low, recover, warn again");
+    }
+
+    @Test
+    void theDamageWarningDoesNotRepeatWhileThePlayerStaysLow() {
+        Player p = new Player("Tester");
+        EventBus bus = new EventBus();
+        List<String> heard = new ArrayList<>();
+        bus.subscribe(e -> {
+            if (e.getType() == EventType.MESSAGE && String.valueOf(e.get("text")).contains("DANGER")) heard.add("!");
+        });
+        bus.subscribe(new DamageMeter(bus, p, 0.25));
+        for (int hp = 15; hp > 5; hp--) {
+            p.setHp(hp);
+            bus.publish(GameEvent.of(EventType.DAMAGE_TAKEN, "amount", 1));
+        }
+        assertEquals(1, heard.size(), "a warning per dip, not per hit");
+    }
+
+    @Test
+    void chestNoLongerCarriesItsDeprecatedAlias() {
+        for (java.lang.reflect.Method m : Chest.class.getDeclaredMethods()) {
+            assertNotEquals("totalValue", m.getName(), "getValue() has done this job since Week 13");
+        }
+    }
 }

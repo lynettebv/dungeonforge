@@ -58,11 +58,6 @@ public class Chest implements Item {
 
     public boolean isEmpty()       { return contents.isEmpty(); }
 
-    @Deprecated
-    public int totalValue() {
-        return this.getValue();
-    }
-
     public int directCount() { return contents.size(); }
 
     @Override
