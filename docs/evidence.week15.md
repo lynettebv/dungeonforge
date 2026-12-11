@@ -20,12 +20,14 @@ mvn javafx:run
 
 **0.1** Copy the second line of the window.
 
-> ✍️ _your answer_
+> JavaFX 21.0.5+1 on Java 26.0.2.1
 
 **0.2** JavaFX is not part of the JDK. Which two lines of `pom.xml` bring it in, and why does the
 same `pom.xml` work on Windows, macOS and Linux?
 
-> ✍️ _your answer_
+> Lines 27 and 32 of pom.xml bring in JavaFX through the javafx-controls and javafx-fxml dependencies. 
+> The same pom.xml works on Windows, macOS, and Linux because Maven automatically downloads
+> the appropriate JavaFX libraries for the operating system.
 
 ---
 
@@ -38,23 +40,28 @@ grep -n '"ease"' src/main/java/dungeonforge/generate/LevelGenerator.java
 
 **1.1** Write the four numbers and the line number.
 
-> ✍️ _your answer_
+> J compass.jsh: doors 3046, wrong-way-back 380, levels 200, undrawable 149.
+> grep -n '"ease"' src/main/java/dungeonforge/generate/LevelGenerator.java: line 91.
 
 **1.2** 380 doors lead back the wrong way. Using the line you found, say which direction they
 lead back, and what a player feels.
 
-> ✍️ _your answer_
+> The typo "ease" instead of "east" causes east-facing doors to lead back south instead of west because 
+> the default case returns "south". A player who travels east and then west cannot reliably return to the room 
+> they started in, making navigation confusing.
 
 **1.3** Week 10 has a test called `everyDoorLeadsBothWays`. It passes on this tree. Read it and say
 in one sentence why it cannot catch this bug.
 
-> ✍️ _your answer_
+> The test uses containsValue(from) to check whether a return door exists, but it does not verify
+> that the return door is in the correct opposite direction.
 
 **1.4** 149 of 200 levels are "undrawable": no flat grid puts every room on its own square with
 every door one step in its direction. Which shape is undrawable even with the typo fixed, and why?
 
-> ✍️ _your answer_
-
+> The ring is undrawable because every room connects to the next room heading north, 
+> including the last room connecting back to the first. 
+> On a flat grid, moving north repeatedly cannot bring you back to your starting square.
 ---
 
 ## 2. BEFORE US-12.2 — the small debts (end of US-12.1)
@@ -68,21 +75,34 @@ J meter.jsh
 
 **2.1** Write the compass line, then the three results.
 
-> ✍️ _your answer_
+> J compass.jsh: doors 3010, wrong-way-back 0, levels 200, undrawable 0.
+>
+> printf 'look\nstatus\nquit\n' | java -cp target/classes dungeonforge.Main 2>/dev/null | grep -c '] >': 0
+>
+> J dice.jsh: crypt_warden attack 9, hoarfrost_elk attack 5.
+>
+> J meter.jsh: warnings 1.
+
 
 **2.2** Three commands went in and the console showed `0` prompts. `Main` calls `session.prompt()`
 on every pass. Where does the prompt go?
 
-> ✍️ _your answer_
+> Main calls session.prompt() but ignores its return value. 
+> The prompt string is returned but never printed to the console. 
+> System.out.flush() only flushes existing output and does not print the prompt.
 
 **2.3** `crypt_warden` is `2d6+3`. What is the true average, and where did the missing point go?
 
-> ✍️ _your answer_
+> The true average is 2 * 3.5 + 3 = 10. 
+> The missing point comes from rounding down the average of each die before multiplying, 
+> resulting in 2 * 3 + 3 = 9.
 
 **2.4** Week 12's test asserts that the warden's attack is 9. After US-12.2 it asserts 10. Was the
 old test wrong, or was it right about a different program?
 
-> ✍️ _your answer_
+> The old test correctly described the behavior of the program at the time, 
+> but it pinned a bug rather than the intended behavior. 
+> The expected value of 10 reflects the corrected calculation.
 
 **2.5** After US-12.2, run the three commands again.
 

@@ -15,6 +15,12 @@ public class Room {
 
     private final String id;
     private String flavor;
+
+    // WEEK 15 (US-12.1): Room coordinates
+    private int x;
+    private int y;
+    private boolean placed;
+
     private final List<Monster> monsters = new ArrayList<>();
     private final List<Item> floorItems = new ArrayList<>();
     /** WEEK 7 (provided): where you can walk from here. Week 10's generators make this a real graph. */
@@ -23,6 +29,17 @@ public class Room {
     public Room(String id) {
         this.id = id;
         this.flavor = "";
+    }
+
+    // WEEK 15 (US-12.1): Grid placement
+    public int getX() { return x; }
+    public int getY() { return y; }
+    public boolean isPlaced() { return placed; }
+
+    public void placeAt(int x, int y) {
+        this.x = x;
+        this.y = y;
+        this.placed = true;
     }
 
     public String getId()               { return id; }
