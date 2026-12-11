@@ -166,31 +166,38 @@ WALK | md5sum
 
 **4.1** Write both.
 
-> ✍️ _your answer_
+> Transcript lines: 388
+> Repeated lines: 51
+> MD5: 3d9fb633089ea41a9c42093ab4a45530
 
 **4.2** 51 lines repeat the line before them. Open `GameSession.TranscriptRecorder` and name the
 missing line. Which events trigger it?
 
-> ✍️ _your answer_
+> The missing line is `formatter.clear();` before `formatter.onEvent(event);`. 
+> PLAYER_HEALED, XP_GAINED, and GOLD_GAINED return null, causing the previous message to be added again.
 
 **4.3** After US-12.4, the same two commands.
 
-> ✍️ _your answer_
+> transcript lines 338   
+> repeated-in-a-row 1 
+> 3d9fb633089ea41a9c42093ab4a45530 *-
 
 **4.4** One repeat is left. Find it and say whether it is a bug.
 
-> ✍️ _your answer_
+> "Frost Wight is now hunting." is repeated. 
+> It appears to be two actual state-change events rather than a transcript bug.
 
 **4.5** The transcript lost 50 lines and the console printed the same bytes. Why did the console
 never have the bug?
 
-> ✍️ _your answer_
+> The console already cleared its formatter between events, preventing old messages from being printed again.
 
 **4.6** `GameViewModel` refreshes on `TURN_ENDED` and on nothing else, even though a fight
 publishes a dozen events. Give the reason in terms of what a refresh in the middle of a turn
 would show.
 
-> ✍️ _your answer_
+> Refreshing mid-turn could show incomplete changes to HP or game state. 
+> Waiting for TURN_ENDED ensures the view shows the completed turn.
 
 ---
 
