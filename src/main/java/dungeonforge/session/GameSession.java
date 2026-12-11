@@ -90,6 +90,7 @@ public final class GameSession {
         command.execute();                            // object -> effect
         history.push(command);                        // object -> undo stack + replay log
         ctx.syncState();
+        bus.publish(GameEvent.of(EventType.TURN_ENDED, "line", line));
     }
 
     public static GameWorld buildWorldOnly(String playerName) {
@@ -138,6 +139,7 @@ public final class GameSession {
 
         @Override
         public void onEvent(GameEvent event) {
+            formatter.clear();
             formatter.onEvent(event);
             transcript.addAll(formatter.getLines());
         }

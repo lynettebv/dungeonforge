@@ -16,5 +16,6 @@ public enum EventType {
     ROOM_CLEARED,
     PLAYER_DIED,
     DELVE_SURVIVED,
-    MESSAGE
+    MESSAGE,
+    TURN_ENDED
 }
