@@ -1,0 +1,184 @@
+classDiagram
+    direction TB
+    %% Week 15 - MVC, Observer, Composite, Strategy and Decorator
+    class DungeonForgeApp {
+        +start(Stage stage)
+    }
+    class Launcher {
+        +main(String[] args)$
+    }
+    class DungeonView {
+        -GameViewModel vm
+        -MapPainter painter
+        -List~GameController~ controllers
+        -GameController controller
+        -initialize()
+        -use(GameController controller)
+        -redrawMap()
+        -rebuildPack()
+        -rebuildActions()
+    }
+    class GameViewModel {
+        -GameSession session
+        -CombatLog formatter
+        -int refreshCount
+        +watch(GameSession session)
+        +onEvent(GameEvent event)
+        -refresh()
+        +getLog() ObservableList~String~
+        +getActions() ObservableList~String~
+        +hpFractionBinding() DoubleBinding
+        +mapProperty()
+        +packProperty()
+        +outcomeProperty()
+    }
+    class GameSession {
+        -EventBus bus
+        -GameContext ctx
+        +start(String playerName, GameEventListener views) GameSession$
+        +runLine(String line)
+        +getBus() EventBus
+        +getContext() GameContext
+        +getPlayer() Player
+        +getWorld() GameWorld
+    }
+    class GameContext {
+        -boolean won
+        -GameState state
+        +claimVictory(int treasure)
+        +isWon() boolean
+        +syncState()
+    }
+    class EventBus {
+        -List~GameEventListener~ listeners
+        +subscribe(GameEventListener listener)
+        +unsubscribe(GameEventListener listener)
+        +publish(GameEvent event)
+    }
+    class GameEventListener {
+        <<interface>>
+        +onEvent(GameEvent event)
+    }
+    class CombatLog {
+        +onEvent(GameEvent event)
+        +clear()
+    }
+    class GameController {
+        <<interface>>
+        +submit(String line)
+        +keyPressed(KeyCode key) boolean
+        +keyHelp() String
+        +name() String
+    }
+    class PlayController {
+        -GameSession session
+        +submit(String line)
+        +keyPressed(KeyCode key) boolean
+        +keyHelp() String
+        +name() String
+    }
+    class ReplayController {
+        -GameSession session
+        -List~String~ script
+        -int played
+        +step() boolean
+        +played() int
+        +submit(String line)
+        +keyPressed(KeyCode key) boolean
+        +keyHelp() String
+        +name() String
+    }
+    class MapPainter {
+        -TileRenderer renderer
+        +setRenderer(TileRenderer renderer)
+        +paint(Canvas canvas, MapSnapshot map)
+    }
+    class TileRenderer {
+        <<interface>>
+        +drawTile(GraphicsContext gc, Tile tile, double x, double y, double size)
+        +name() String
+        +reveals(Tile tile) boolean
+    }
+    class TilesRenderer {
+        +name() String
+        +drawTile(GraphicsContext gc, Tile tile, double x, double y, double size)
+    }
+    class AsciiRenderer {
+        +name() String
+        +drawTile(GraphicsContext gc, Tile tile, double x, double y, double size)
+    }
+    class FogOfWarRenderer {
+        -TileRenderer inner
+        +name() String
+        +reveals(Tile tile) boolean
+        +drawTile(GraphicsContext gc, Tile tile, double x, double y, double size)
+    }
+    class MapSnapshot {
+        <<record>>
+        +int width
+        +int height
+        +List~Tile~ tiles
+        +List~Link~ links
+        +here() Tile
+        +at(int x, int y) Tile
+    }
+    class PackNode {
+        <<record>>
+        +String label
+        +List~PackNode~ children
+        +isLeaf() boolean
+        +of(Player player) PackNode$
+    }
+    class Palette
+    class Item {
+        <<interface>>
+        +children() Iterator~Item~
+        +describe() String
+    }
+    class Chest
+    class LockedChest
+    %% MVC and application wiring
+    Launcher ..> DungeonForgeApp : launches
+    DungeonForgeApp ..> GameSession : starts
+    DungeonForgeApp ..> GameViewModel : creates
+    DungeonForgeApp ..> DungeonView : injects
+    DungeonForgeApp ..> PlayController : creates
+    DungeonForgeApp ..> ReplayController : creates if requested
+    DungeonView --> GameViewModel : binds properties
+    GameSession --> GameContext : holds
+    GameViewModel --> GameSession : reads model
+    %% Observer
+    GameSession --> EventBus : publishes TURN_ENDED
+    EventBus --> "0..*" GameEventListener : notifies
+    GameEventListener <|.. GameViewModel
+    GameEventListener <|.. CombatLog
+    GameViewModel *-- CombatLog : formats events
+    %% Controller Strategy
+    DungeonView --> "1..*" GameController : selects active controller
+    GameController <|.. PlayController
+    GameController <|.. ReplayController
+    PlayController --> GameSession : runLine
+    ReplayController --> GameSession : runLine
+    %% Renderer Strategy and Decorator
+    DungeonView *-- MapPainter
+    MapPainter --> TileRenderer : delegates drawing
+    TileRenderer <|.. TilesRenderer
+    TileRenderer <|.. AsciiRenderer
+    TileRenderer <|.. FogOfWarRenderer
+    FogOfWarRenderer --> TileRenderer : wraps inner renderer
+    MapPainter ..> MapSnapshot : paints
+    MapPainter ..> Palette
+    TilesRenderer ..> Palette
+    %% Read-only snapshots and Composite
+    GameViewModel --> MapSnapshot : map property
+    GameViewModel --> PackNode : pack property
+    PackNode --> "0..*" PackNode : children
+    PackNode ..> Item : reads children
+    Item <|.. Chest
+    Item <|.. LockedChest
+    Chest --> "0..*" Item : contents
+    LockedChest --> Chest : wraps
+    note for GameController "Strategy: switch between manual play and replay on the same session."
+    note for TileRenderer "Strategy: change map rendering at runtime."
+    note for FogOfWarRenderer "Decorator: restrict visibility before delegating drawing."
+    note for GameViewModel "Observer: refreshes read-only properties on TURN_ENDED."
