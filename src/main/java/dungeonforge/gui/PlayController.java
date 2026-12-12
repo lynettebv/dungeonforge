@@ -6,7 +6,7 @@ import javafx.scene.input.KeyCode;
 import java.util.Locale;
 import java.util.Map;
 
-public class PlayController {
+public class PlayController implements GameController {
 
     private final GameSession session;
 
@@ -32,6 +32,7 @@ public class PlayController {
         this.session = session;
     }
 
+    @Override
     public void submit(String line) {
         if (line == null || line.isBlank() || !session.isRunning()) {
             return;
@@ -40,6 +41,7 @@ public class PlayController {
         session.runLine(line.trim().toLowerCase(Locale.ROOT));
     }
 
+    @Override
     public boolean keyPressed(KeyCode key) {
         String command = KEYS.get(key);
 
@@ -49,5 +51,16 @@ public class PlayController {
 
         submit(command);
         return true;
+    }
+
+    @Override
+    public String keyHelp() {
+        return "Arrows/WASD: Move | Space: Attack | X: Down | "
+                + "L: Look | T: Take | U: Undo | Q: Quests";
+    }
+
+    @Override
+    public String name() {
+        return "play";
     }
 }

@@ -248,21 +248,30 @@ mvn javafx:run -Djavafx.args="--replay=scripts/walkthrough15.txt"
 
 **6.1** How many lines does the `diff` print, and what is the one difference?
 
-> ✍️ _your answer_
+> The diff prints 62 lines because my original tile drawing code was inside paint(). 
+> The drawing logic was moved into TilesRenderer.drawTile() without changing its behavior.
 
 **6.2** Write the grep count.
 
-> ✍️ _your answer_
+> 0
 
 **6.3** In the window: press Space sixty times. Which level and which mode are you in? Switch to
 `play` and press an arrow. What happens, and which pattern decided it?
 
-> ✍️ _your answer_
+> After switching to play, the arrow key moved the player instead of advancing the replay. 
+> The Strategy pattern allows the controller to change while keeping the same game session. 
+> I finished the game manually and won!!
+> 
+>
+### GUI Victory Screenshot
+
+![DungeonForge Victory](screenshots/DungeonVictory.png)
 
 **6.4** `FogOfWarRenderer` holds another `TileRenderer` and adds a rule in front of it. Which
 earlier pattern is that shape, and what is it doing differently from the Week 9 one?
 
-> ✍️ _your answer_
+> This is the Decorator pattern. Week 9 added abilities to items,
+> while FogOfWarRenderer restricts which rooms the inner renderer displays.
 
 ---
 
@@ -276,11 +285,17 @@ bash scripts/verify_wk15.sh | tail -1
 
 **7.1** Paste the `--stat` output and the two other results.
 
-> ✍️ _your answer_
+> src/main/java/dungeonforge/events/EventType.java    | 3 ++-
+> src/main/java/dungeonforge/session/GameSession.java | 2 ++
+> 2 files changed, 4 insertions(+), 1 deletion(-)
+
+> GUI files: 15
+> Verification: 55 / 55
 
 **7.2** Of those 12 lines, how many are comments, and what do the rest do?
 
-> ✍️ _your answer_
+> My implementation had 4 insertions and 1 deletion, with no added comments. 
+> The changes introduce and publish TURN_ENDED and fix the transcript recorder.
 
 ---
 
@@ -289,19 +304,21 @@ bash scripts/verify_wk15.sh | tail -1
 **8.1** One thing MVC bought, with a number from §7. One thing it cost, with a number from §5
 or §4.
 
-> ✍️ _your answer_
+> MVC allowed me to add 15 GUI files with only 5 changed lines in the model. 
+> It cost additional code and testing, including the 22 new tests for the ViewModel in US-12.4.
 
 **8.2** Hours per story, actual:
 
 | Story | Points | Hours |
 |---|---|---|
-| US-12.1 | 3 | |
-| US-12.2 | 2 | |
-| US-12.3 | 2 | |
-| US-12.4 | 3 | |
-| US-12.5 | 3 | |
-| US-12.6 | 3 | |
+| US-12.1 | 3 | 1.5 |
+| US-12.2 | 2 | 1 |
+| US-12.3 | 2 | 1 |
+| US-12.4 | 3 | 2 |
+| US-12.5 | 3 | 2.5 |
+| US-12.6 | 3 | 2 |
 
 **8.3 Retro line.** One sentence: what would you tell yourself on day one of this course?
 
-> ✍️ _your answer_
+>️ I would tell myself to not get overwhelmed and just keep chugging along 
+> no matter what without letting myself get so behind!

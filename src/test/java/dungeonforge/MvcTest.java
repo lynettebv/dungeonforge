@@ -12,7 +12,13 @@ import dungeonforge.gui.GameViewModel;
 import dungeonforge.gui.MapPainter;
 import dungeonforge.gui.MapSnapshot;
 import dungeonforge.gui.PackNode;
+import dungeonforge.gui.AsciiRenderer;
+import dungeonforge.gui.FogOfWarRenderer;
+import dungeonforge.gui.GameController;
 import dungeonforge.gui.PlayController;
+import dungeonforge.gui.ReplayController;
+import dungeonforge.gui.TileRenderer;
+import dungeonforge.gui.TilesRenderer;
 import javafx.scene.input.KeyCode;
 import dungeonforge.items.Chest;
 import dungeonforge.items.LockedChest;
@@ -544,4 +550,114 @@ public class MvcTest {
         assertEquals(1, countOf(app, "setControllerFactory("), "JavaFX asks a factory for the view; we hand it ours");
     }
 
+    // ===================== US-12.6 : the controller and the look are strategies =====================
+
+    @Test
+    void bothControllersAreTheSameKindOfThing() {
+        assertTrue(GameController.class.isAssignableFrom(PlayController.class));
+        assertTrue(GameController.class.isAssignableFrom(ReplayController.class));
+        assertTrue(GameController.class.isInterface());
+    }
+
+    @Test
+    void theViewHoldsControllersOnlyThroughTheInterface() throws Exception {
+        String src = source("gui/DungeonView.java");
+        assertEquals(0, countOf(src, "PlayController"), "the view must not know which controller it has");
+        assertEquals(0, countOf(src, "ReplayController"));
+        var ctor = Class.forName("dungeonforge.gui.DungeonView").getConstructors()[0];
+        assertEquals(List.of(GameViewModel.class, List.class), List.of(ctor.getParameterTypes()));
+    }
+
+    @Test
+    void aReplayPlaysTheScriptInOrderWhateverThePlayerTypes() {
+        ReplayController replay = new ReplayController(session, List.of("look", "north", "status"));
+        replay.submit("attack");
+        assertEquals(1, replay.played(), "typed text is ignored; the next scripted line runs");
+        Room before = session.getContext().getCurrentRoom();
+        replay.submit("quit");
+        assertSame(before.getExit("north"), session.getContext().getCurrentRoom(), "the second line was north");
+        assertTrue(session.isRunning(), "typing quit during a replay quits nothing");
+    }
+
+    @Test
+    void underReplayTheArrowsMeanNextAndNotNorth() {
+        ReplayController replay = new ReplayController(session, List.of("look", "status"));
+        Room here = session.getContext().getCurrentRoom();
+        assertFalse(replay.keyPressed(KeyCode.UP), "UP is not one of the replay's keys");
+        assertSame(here, session.getContext().getCurrentRoom());
+        assertTrue(replay.keyPressed(KeyCode.SPACE));
+        assertTrue(replay.keyPressed(KeyCode.RIGHT));
+        assertEquals(2, replay.played());
+        assertFalse(replay.step(), "the script is over");
+        int refreshes = vm.refreshCount();
+        replay.keyPressed(KeyCode.SPACE);
+        assertEquals(refreshes, vm.refreshCount(), "nothing left to play, so nothing runs");
+    }
+
+    @Test
+    void replayingTheWalkthroughWinsAndTheWindowSaysWhatTheConsoleSays() throws Exception {
+        ReplayController replay = new ReplayController(session, ReplayController.readScript(Path.of("scripts/walkthrough15.txt")));
+        while (replay.step()) { }
+        assertEquals("won", vm.outcomeProperty().get());
+        assertEquals(session.transcript(), vm.getLog());
+    }
+
+    @Test
+    void aPlayerCanTakeOverAReplayHalfwayBecauseBothDriveOneSession() throws Exception {
+        List<String> script = ReplayController.readScript(Path.of("scripts/walkthrough15.txt"));
+        ReplayController replay = new ReplayController(session, script);
+        GameController play = new PlayController(session);
+        for (int i = 0; i < 20; i++) replay.step();
+        int hp = session.getPlayer().getHp();
+        String room = session.getContext().getCurrentRoom().getId();
+        play.submit("status");
+        assertEquals(room, session.getContext().getCurrentRoom().getId(), "same game, same room, new hands");
+        assertEquals(hp, session.getPlayer().getHp());
+        assertEquals(21, vm.refreshCount() - 1, "twenty replayed turns and one played one, one view model");
+    }
+
+    @Test
+    void theAppOffersReplayFirstOnlyWhenAskedTo() throws Exception {
+        var choose = Class.forName("dungeonforge.gui.DungeonForgeApp")
+                .getDeclaredMethod("controllersFor", java.util.Map.class, GameSession.class);
+        choose.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        List<GameController> plain = (List<GameController>) choose.invoke(null, java.util.Map.of(), session);
+        assertEquals(List.of("play"), plain.stream().map(GameController::name).toList());
+        @SuppressWarnings("unchecked")
+        List<GameController> replay = (List<GameController>) choose.invoke(null,
+                java.util.Map.of("replay", "scripts/walkthrough15.txt"), session);
+        assertEquals(List.of("replay", "play"), replay.stream().map(GameController::name).toList());
+    }
+
+    @Test
+    void theThreeLooksAreOneInterface() {
+        for (TileRenderer r : List.of(new TilesRenderer(), new AsciiRenderer(), new FogOfWarRenderer(new AsciiRenderer()))) {
+            assertNotNull(r.name());
+        }
+        assertEquals("fog(ascii)", new FogOfWarRenderer(new AsciiRenderer()).name(), "the fog wraps another look");
+    }
+
+    @Test
+    void fogShowsWhereYouHaveBeenAndTheDoorsOutAndNothingElse() {
+        TileRenderer fog = new FogOfWarRenderer(new TilesRenderer());
+        TileRenderer clear = new TilesRenderer();
+        int hidden = 0;
+        for (MapSnapshot.Tile t : map().tiles()) {
+            assertTrue(clear.reveals(t));
+            boolean shouldShow = t.here() || t.seen() || t.door() != null;
+            assertEquals(shouldShow, fog.reveals(t), t.roomId());
+            if (!shouldShow) hidden++;
+        }
+        assertTrue(hidden > 0, "at the entrance, most of the level is still dark");
+    }
+
+    @Test
+    void thePainterDecidesWhereAndTheRendererDecidesHow() throws Exception {
+        String painter = source("gui/MapPainter.java");
+        assertEquals(0, countOf(painter, "fillText"), "no glyph is drawn by the painter any more");
+        assertEquals(1, countOf(painter, "renderer.drawTile("));
+        assertEquals(0, countOf(source("gui/TilesRenderer.java"), "strokeLine"), "corridors stay with the painter");
+    }
 }
+

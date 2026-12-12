@@ -7,6 +7,11 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
 public class DungeonForgeApp extends Application {
 
     @Override
@@ -16,14 +21,15 @@ public class DungeonForgeApp extends Application {
         GameSession session = GameSession.start("Delver", vm);
         vm.watch(session);
 
-        PlayController controller = new PlayController(session);
+        List<GameController> controllers =
+                controllersFor(getParameters().getNamed(), session);
 
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("dungeon.fxml")
         );
 
         loader.setControllerFactory(
-                type -> new DungeonView(vm, controller)
+                type -> new DungeonView(vm, controllers)
         );
 
         Parent root = loader.load();
@@ -45,6 +51,26 @@ public class DungeonForgeApp extends Application {
         });
 
         stage.show();
+    }
+
+    private static List<GameController> controllersFor(
+            Map<String, String> named, GameSession session)
+            throws IOException {
+
+        PlayController play = new PlayController(session);
+
+        if (named.containsKey("replay")) {
+            ReplayController replay = new ReplayController(
+                    session,
+                    ReplayController.readScript(
+                            Path.of(named.get("replay"))
+                    )
+            );
+
+            return List.of(replay, play);
+        }
+
+        return List.of(play);
     }
 
     public static void main(String[] args) {

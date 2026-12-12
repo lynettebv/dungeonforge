@@ -50,7 +50,17 @@
                 <Label text=". Empty"/>
             </HBox>
 
-            <Label text="Arrows/WASD: Move | Space: Attack | X: Down | L: Look | T: Take | U: Undo | Q: Quests"
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="strategy-toolbar">
+                <Label text="Controller:"/>
+                <HBox fx:id="controllerBar" spacing="5"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Map Style:"/>
+                <HBox fx:id="rendererBar" spacing="5"/>
+            </HBox>
+
+            <Label fx:id="keyHelpLabel"
                    wrapText="true"
                    styleClass="key-help"/>
         </VBox>

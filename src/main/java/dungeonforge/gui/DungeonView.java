@@ -8,11 +8,14 @@ import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
+import java.util.List;
 
 public class DungeonView {
 
     private final GameViewModel vm;
-    private final PlayController controller;
+    private final MapPainter painter = new MapPainter();
+    private final List<GameController> controllers;
+    private GameController controller;
 
     @FXML private BorderPane root;
     @FXML private Label titleLabel;
@@ -31,10 +34,14 @@ public class DungeonView {
     @FXML private TreeView<String> packTree;
     @FXML private FlowPane actionPane;
     @FXML private TextField commandBox;
+    @FXML private HBox controllerBar;
+    @FXML private HBox rendererBar;
+    @FXML private Label keyHelpLabel;
 
-    public DungeonView(GameViewModel vm, PlayController controller) {
+    public DungeonView(GameViewModel vm, List<GameController> controllers) {
         this.vm = vm;
-        this.controller = controller;
+        this.controllers = List.copyOf(controllers);
+        this.controller = this.controllers.get(0);
     }
 
     @FXML
@@ -147,6 +154,8 @@ public class DungeonView {
         vm.packProperty().addListener(
                 (obs, oldValue, newValue) -> rebuildPack());
 
+
+        showToolbar();
         rebuildActions();
         rebuildPack();
         redrawMap();
@@ -154,8 +163,58 @@ public class DungeonView {
         javafx.application.Platform.runLater(mapCanvas::requestFocus);
     }
 
+    private void showToolbar() {
+        ToggleGroup controllerGroup = new ToggleGroup();
+
+        for (GameController option : controllers) {
+            ToggleButton button = new ToggleButton(option.name());
+
+            button.setToggleGroup(controllerGroup);
+            button.setSelected(option == controller);
+
+            button.setOnAction(event -> {
+                button.setSelected(true);
+                use(option);
+            });
+
+            controllerBar.getChildren().add(button);
+        }
+
+        use(controller);
+
+        ToggleGroup rendererGroup = new ToggleGroup();
+
+        List<TileRenderer> renderers = List.of(
+                new TilesRenderer(),
+                new AsciiRenderer(),
+                new FogOfWarRenderer(new TilesRenderer())
+        );
+
+        for (TileRenderer renderer : renderers) {
+            ToggleButton button = new ToggleButton(renderer.name());
+
+            button.setToggleGroup(rendererGroup);
+            button.setSelected(renderer == renderers.get(0));
+
+            button.setOnAction(event -> {
+                button.setSelected(true);
+                painter.setRenderer(renderer);
+                redrawMap();
+                mapCanvas.requestFocus();
+            });
+
+            rendererBar.getChildren().add(button);
+        }
+    }
+
+    private void use(GameController controller) {
+        this.controller = controller;
+        keyHelpLabel.setText(controller.keyHelp());
+        mapCanvas.requestFocus();
+    }
+
     private void redrawMap() {
-        MapPainter.paint(mapCanvas, vm.mapProperty().get());
+        painter.paint(mapCanvas, vm.mapProperty().get());
     }
 
     private void rebuildActions() {
