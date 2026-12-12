@@ -6,17 +6,20 @@ Textbook: Freeman & Robson, *Head First Design Patterns*, 2nd ed.
 
 ## Status
 
-**Week 2 — walking skeleton.** The program compiles, runs, prints a banner and passes its
-tests. There is no game yet. That starts in Week 3 with the Singleton.
+**Week 15 — Complete (v0.15.0).** A fully playable dungeon crawler with a
+JavaFX GUI, combat, inventory, quests, achievements, replay mode,
+and interchangeable map styles.
+
+All 282 tests and 55 verification checks pass.
 
 ## Run it
 
-```bash
-mvn test          # should be green
-mvn exec:java     # prints the banner
-```
-
 Requires **JDK 21**.
+
+`mvn test`
+`mvn exec:java`
+`mvn javafx:run`
+`mvn javafx:run -Djavafx.args="--replay=scripts/walkthrough15.txt"`
 
 ## Project process
 
@@ -29,10 +32,6 @@ Requires **JDK 21**.
 | Board | GitHub Projects |
 | Retrospectives | `docs/retro/` |
 | Backlog seeding | `bash scripts/seed-backlog.sh` |
-
-> Through Week 5 the Agile artifacts are **supplied**, and your job is to run the sprint and
-> read them critically. You write your first user stories in Week 6, once you have read
-> about fifteen good ones.
 
 ### Branch naming
 
@@ -61,18 +60,24 @@ docs/<name>         documentation
 
 ## Pattern map
 
-Filled in as the semester goes. By Week 16 this table is the portfolio piece.
+## Pattern map
 
 | Week | Pattern | Where it lives | Why it fits |
 |---|---|---|---|
-| 3 | Singleton | | |
-| 4 | Factory Method / Abstract Factory | | |
-| 5 | Strategy / Observer | | |
-| 7 | Command | | |
-| 8 | State | | |
-| 9 | Decorator | | |
-| 10 | Template Method | | |
-| 12 | Adapter / Facade | | |
-| 13 | Composite / Iterator | | |
-| 14 | Pipeline / Proxy | | |
-| 15 | MVC (compound) | | |
+| 3 | Singleton | GameConfig, RandomSource | Provides one shared configuration and random source. |
+| 4 | Factory Method / Abstract Factory | RoomPopulator, MonsterFactory, ThemeKit | Separates object creation from game logic. |
+| 5 | Strategy / Observer | CombatStrategy, EventBus | Allows interchangeable monster behaviors and event notifications. |
+| 7 | Command | Command, CommandHistory | Encapsulates actions and supports undo and replay. |
+| 8 | State | GameState, MonsterState | Changes behavior based on the current state. |
+| 9 | Decorator | WeaponDecorator | Adds enchantments without creating extra weapon subclasses. |
+| 10 | Template Method | LevelGenerator | Shares generation steps while allowing different dungeon layouts. |
+| 12 | Adapter / Facade | LegacyBestiaryAdapter, GameSession | Supports legacy data and simplifies game access. |
+| 13 | Composite / Iterator | Item, Chest, CompositeIterator | Handles nested containers and traverses their contents. |
+| 14 | Pipeline / Proxy | DamagePipeline, LockedChest | Processes damage in steps and controls chest access. |
+| 15 | MVC (compound) | GameSession, GameViewModel, DungeonView, GameController, TileRenderer | Separates game logic, display, and input while supporting interchangeable controllers and renderers. |
+
+## Final Gameplay
+
+### DungeonForge — Into the Rose-Tinted Abyss
+
+![DungeonForge Victory](docs/screenshots/DungeonVictory.png)
