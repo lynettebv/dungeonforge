@@ -19,10 +19,10 @@ Composite and Strategy (Head First Ch. 12)
 
 | Sprint | Committed | Completed |
 |---|---|---|
-| Sprint 9 (Wk 12) | 10 | ____ |
-| Sprint 10 (Wk 13) | 10 | ____ |
-| Sprint 11 (Wk 14) | 11 | ____ |
-| **Sprint 12 (Wk 15)** | **16** | ____ |
+| Sprint 9 (Wk 12) | 10 | __10__ |
+| Sprint 10 (Wk 13) | 10 | __10__ |
+| Sprint 11 (Wk 14) | 11 | __11__ |
+| **Sprint 12 (Wk 15)** | **16** | __16__ |
 
 **Sixteen points against a capacity of about ten.** Week 15 has no new reading and no clinic,
 so the lab gets those hours. If you run short, **US-12.6 is the story that moves**: the game is

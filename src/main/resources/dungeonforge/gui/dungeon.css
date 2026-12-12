@@ -197,3 +197,28 @@
 .legend-stairs {
     -fx-text-fill: #BEA1E2;
 }
+/* Strategy selection toolbar */
+
+.strategy-toolbar {
+    -fx-background-color: #38243D;
+    -fx-background-radius: 10px;
+    -fx-padding: 8px;
+}
+
+.toggle-button {
+    -fx-background-color: #493352;
+    -fx-text-fill: #E9D6E9;
+    -fx-background-radius: 7px;
+    -fx-padding: 6px 12px;
+    -fx-cursor: hand;
+}
+
+.toggle-button:hover {
+    -fx-background-color: #61405C;
+}
+
+.toggle-button:selected {
+    -fx-background-color: #D48BA5;
+    -fx-text-fill: #211624;
+    -fx-font-weight: bold;
+}

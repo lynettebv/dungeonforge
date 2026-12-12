@@ -2,12 +2,14 @@ package dungeonforge.gui;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.TextAlignment;
-import javafx.geometry.VPos;
 
 public class MapPainter {
+
+    private TileRenderer renderer = new TilesRenderer();
+
+    public void setRenderer(TileRenderer renderer) {
+        this.renderer = renderer;
+    }
 
     public record Frame(double left, double top, double size) {
     }
@@ -40,7 +42,8 @@ public class MapPainter {
         return map.at(x, y);
     }
 
-    public static void paint(Canvas canvas, MapSnapshot map) {
+    public void paint(Canvas canvas, MapSnapshot map) {
+
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
         double width = canvas.getWidth();
@@ -54,11 +57,21 @@ public class MapPainter {
         Frame f = frameFor(map, width, height);
         double size = f.size();
 
-        // Draw corridors first.
+        // Draw visible corridors.
         gc.setStroke(Palette.CORRIDOR);
         gc.setLineWidth(Math.max(2, size * 0.12));
 
         for (MapSnapshot.Link link : map.links()) {
+
+            MapSnapshot.Tile from = map.at(link.x1(), link.y1());
+            MapSnapshot.Tile to = map.at(link.x2(), link.y2());
+
+            if (from == null || to == null
+                    || !renderer.reveals(from)
+                    || !renderer.reveals(to)) {
+                continue;
+            }
+
             gc.strokeLine(
                     f.left() + (link.x1() + 0.5) * size,
                     f.top() + (link.y1() + 0.5) * size,
@@ -67,70 +80,15 @@ public class MapPainter {
             );
         }
 
-        // Draw room tiles.
+        // Delegate visible tiles to the renderer.
         for (MapSnapshot.Tile tile : map.tiles()) {
+
+            if (!renderer.reveals(tile)) continue;
 
             double x = f.left() + tile.x() * size;
             double y = f.top() + tile.y() * size;
-            double inset = size * 0.12;
-            double side = size - inset * 2;
 
-            gc.setFill(tile.here() ? Palette.PLAYER
-                    : !tile.seen() && tile.door() == null
-                    ? Palette.UNKNOWN
-                    : switch (tile.kind()) {
-                case MONSTER -> Palette.MONSTER;
-                case STAIRS -> Palette.STAIRS;
-                case LOOT -> Palette.LOOT;
-                case EMPTY -> Palette.ROOM;
-            });
-
-            gc.fillRoundRect(x + inset, y + inset,
-                    side, side, 8, 8);
-
-            // Highlight doors the player can use.
-            if (tile.door() != null) {
-                gc.setStroke(Palette.DOOR);
-                gc.setLineWidth(2);
-                gc.strokeRoundRect(x + inset, y + inset,
-                        side, side, 8, 8);
-            }
-
-            String glyph = tile.here() ? "@"
-                    : !tile.seen() && tile.door() == null ? "?"
-                    : switch (tile.kind()) {
-                case MONSTER -> "!";
-                case STAIRS -> ">";
-                case LOOT -> "$";
-                case EMPTY -> ".";
-            };
-
-            gc.setFill(Palette.TEXT);
-            gc.setFont(Font.font("Georgia",
-                    FontWeight.BOLD, size * 0.42));
-            gc.setTextAlign(TextAlignment.CENTER);
-            gc.setTextBaseline(VPos.CENTER);
-
-            gc.fillText(glyph,
-                    x + size / 2,
-                    y + size / 2);
-
-            // Monster health bar.
-            if (tile.kind() == MapSnapshot.Kind.MONSTER
-                    && (tile.seen() || tile.here())) {
-
-                double barWidth = side * 0.8;
-                double barX = x + (size - barWidth) / 2;
-                double barY = y + size * 0.77;
-
-                gc.setFill(Palette.BACKGROUND);
-                gc.fillRoundRect(barX, barY,
-                        barWidth, 4, 4, 4);
-
-                gc.setFill(Palette.HEALTH);
-                gc.fillRoundRect(barX, barY,
-                        barWidth * tile.monsterHealth(), 4, 4, 4);
-            }
+            renderer.drawTile(gc, tile, x, y, size);
         }
     }
 }
